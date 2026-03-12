@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tradcod | FAQ</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic" rel="stylesheet" type="text/css">
+    <link href="assets/fonts/sb-bistro/sb-bistro.css" rel="stylesheet" type="text/css">
+    <link href="assets/fonts/font-awesome/font-awesome.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/bootstrap/bootstrap.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/o2system-ui/o2system-ui.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/owl-carousel/owl-carousel.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/cloudzoom/cloudzoom.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/thumbelina/thumbelina.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/bootstrap-touchspin/bootstrap-touchspin.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/css/theme.css">
+    <style>
+        .faq-section {
+            background: #f8f9fa;
+            padding: 50px 0;
+        }
+        .faq-item {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #27ae60;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .faq-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .faq-question {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .faq-question:after {
+            content: '+';
+            margin-left: auto;
+            font-size: 1.5rem;
+            color: #27ae60;
+        }
+        .faq-question.active:after {
+            content: '-';
+        }
+        .faq-answer {
+            color: #555;
+            line-height: 1.6;
+            display: none;
+            padding-top: 10px;
+        }
+        .contact-support {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 50px;
+        }
+        .category-title {
+            color: #27ae60;
+            border-bottom: 2px solid #27ae60;
+            padding-bottom: 10px;
+            margin: 40px 0 20px 0;
+        }
+        .product-categories {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .category-tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .category-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        .category-tab.active {
+            border-bottom: 3px solid #27ae60;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .category-content {
+            display: none;
+        }
+        .category-content.active {
+            display: block;
+        }
+        .product-list {
+            columns: 2;
+            -webkit-columns: 2;
+            -moz-columns: 2;
+        }
+        .product-list li {
+            margin-bottom: 8px;
+            break-inside: avoid;
+        }
+        .search-box {
+            margin-bottom: 30px;
+        }
+        .search-box input {
+            border-radius: 25px;
+            padding: 12px 20px;
+            border: 1px solid #ddd;
+            width: 100%;
+        }
+        @media (max-width: 768px) {
+            .product-list {
+                columns: 1;
+                -webkit-columns: 1;
+                -moz-columns: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <nav class="navbar fixed-top navbar-expand-md navbar-dark bg-transparent" id="page-navigation">
+            <div class="container">
+                <a href="index.html" class="navbar-brand">
+                    <img src="assets/img/logo/logo.png" alt="Tradcod">
+                </a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarcollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarcollapse">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <a href="shop.html" class="nav-link">Marketplace</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="auction.html" class="nav-link">Auctions</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="how-it-works.html" class="nav-link">How It Works</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="about.html" class="nav-link">About Us</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="faq.html" class="nav-link active">FAQ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="register.html" class="nav-link">Register</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="login.html" class="nav-link">Login</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <div id="page-content" class="page-content">
+        <div class="banner">
+            <div class="jumbotron jumbotron-bg text-center rounded-0" style="background-image: url('assets/img/bg-header.jpg');">
+                <div class="container">
+                    <h1 class="pt-5">FAQ</h1>
+                    <p class="lead">Frequently Asked Questions About Agricultural Export Trading</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="faq-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12">
+                        <!-- Product Categories Section -->
+                        <div class="product-categories">
+                            <h3>Our Product Categories</h3>
+                            <div class="category-tabs">
+                                <div class="category-tab active" data-category="fresh">Fresh Products</div>
+                                <div class="category-tab" data-category="frozen">Frozen Products</div>
+                                <div class="category-tab" data-category="processed">Processed Products</div>
+                            </div>
+                            <div class="category-content active" id="fresh">
+                                <h5>Fresh Fruits & Vegetables</h5>
+                                <ul class="product-list">
+                                    <li>Citrus (oranges, mandarins, lemons, grapefruit)</li>
+                                    <li>Grapes</li>
+                                    <li>Pomegranates</li>
+                                    <li>Mangoes</li>
+                                    <li>Bananas</li>
+                                    <li>Apples</li>
+                                    <li>Berries</li>
+                                    <li>Tomatoes</li>
+                                    <li>Peppers</li>
+                                    <li>Cucumbers</li>
+                                    <li>Onions</li>
+                                    <li>Potatoes</li>
+                                    <li>Lettuce</li>
+                                    <li>Herbs (mint, parsley, dill, basil)</li>
+                                    <li>Leafy Greens</li>
+                                    <li>Fresh Cut Produce (ready-to-eat packs)</li>
+                                </ul>
+                            </div>
+                            <div class="category-content" id="frozen">
+                                <h5>Frozen Fruits & Vegetables</h5>
+                                <ul class="product-list">
+                                    <li>Frozen Fruits</li>
+                                    <li>Strawberries</li>
+                                    <li>Mango cubes</li>
+                                    <li>Blueberries</li>
+                                    <li>Pineapple chunks</li>
+                                    <li>Frozen Vegetables</li>
+                                    <li>Mixed vegetables</li>
+                                    <li>Spinach</li>
+                                    <li>Broccoli / Cauliflower</li>
+                                    <li>Okra</li>
+                                    <li>Peas & Beans</li>
+                                    <li>Frozen French Fries & Potatoes</li>
+                                    <li>Frozen Juices & Purees</li>
+                                </ul>
+                            </div>
+                            <div class="category-content" id="processed">
+                                <h5>Processed & Packaged Goods</h5>
+                                <ul class="product-list">
+                                    <li>Canned Goods</li>
+                                    <li>Canned beans</li>
+                                    <li>Canned tomato paste / puree</li>
+                                    <li>Canned fruit (peaches, pineapple, apricots)</li>
+                                    <li>Dried Products</li>
+                                    <li>Dates</li>
+                                    <li>Figs</li>
+                                    <li>Raisins</li>
+                                    <li>Herbs & Spices (cumin, coriander, hibiscus, chamomile)</li>
+                                    <li>Juices & Concentrates</li>
+                                    <li>Oils (olive oil, sunflower oil)</li>
+                                    <li>Packaged Snacks (sesame bars, roasted nuts)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- FAQ Search -->
+                        <div class="search-box">
+                            <input type="text" id="faq-search" placeholder="Search for questions...">
+                        </div>
+
+                        <h3 class="category-title">General Questions</h3>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">1. What is Tradcod?</div>
+                            <div class="faq-answer">
+                                Tradcod is a tech-driven B2B platform transforming Africa's agriculture export industry. We connect verified African suppliers with global buyers through a digital marketplace, providing quality assurance, logistics coordination, and transparent trade execution. Our mission is to restore trust, quality, and execution between African food suppliers and global importers.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">2. Which countries do you operate in?</div>
+                            <div class="faq-answer">
+                                We work with suppliers across Africa (Egypt, Morocco, Kenya, South Africa, Ghana, Nigeria) and connect them with buyers in Europe, GCC countries, MENA region, Asia, and North America. Our platform facilitates cross-border trade with proper documentation and compliance for each destination.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">3. What types of agricultural products are available?</div>
+                            <div class="faq-answer">
+                                We specialize in three main categories of agricultural goods:
+                                <ul>
+                                    <li><strong>Fresh Products:</strong> Fruits, vegetables, herbs, and leafy greens</li>
+                                    <li><strong>Frozen Products:</strong> Frozen fruits, vegetables, and prepared items</li>
+                                    <li><strong>Processed Products:</strong> Canned goods, dried products, oils, and packaged snacks</li>
+                                </ul>
+                                Each category has various subcategories with specific products tailored to market demand.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">4. How do you ensure product quality?</div>
+                            <div class="faq-answer">
+                                Our quality assurance process includes:
+                                <ul>
+                                    <li>Pre-shipment inspection by certified quality controllers</li>
+                                    <li>Laboratory testing for compliance with international standards</li>
+                                    <li>Verification of all certifications (Organic, GlobalG.A.P., ISO, Halal)</li>
+                                    <li>Proper packaging and labeling verification</li>
+                                    <li>Loading supervision to ensure proper handling</li>
+                                    <li>Temperature control monitoring for perishables</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">5. What is your minimum order quantity?</div>
+                            <div class="faq-answer">
+                                Minimum order quantities vary by product and supplier. Generally:
+                                <ul>
+                                    <li>Fresh produce: 500kg - 1000kg</li>
+                                    <li>Frozen products: 1-5 metric tons</li>
+                                    <li>Processed goods: 200kg - 500kg</li>
+                                    <li>Container loads: 20-40ft containers</li>
+                                </ul>
+                                Specific MOQs are listed with each product on our marketplace.
+                            </div>
+                        </div>
+
+                        <h3 class="category-title">For Buyers & Importers</h3>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">6. How do I verify supplier reliability?</div>
+                            <div class="faq-answer">
+                                All suppliers on Tradcod undergo rigorous verification:
+                                <ul>
+                                    <li>Business registration and export license validation</li>
+                                    <li>Production capacity and facility assessment</li>
+                                    <li>Quality certification verification</li>
+                                    <li>Previous export history and customer references</li>
+                                    <li>Financial stability check</li>
+                                    <li>On-site inspections for premium suppliers</li>
+                                </ul>
+                                Each supplier has a trust score and customer reviews.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">7. What payment methods do you accept?</div>
+                            <div class="faq-answer">
+                                We offer multiple secure payment options:
+                                <ul>
+                                    <li>Letter of Credit (LC) - Most secure for large orders</li>
+                                    <li>Telegraphic Transfer (TT) - For established relationships</li>
+                                    <li>Document against Payment (DP)</li>
+                                    <li>Escrow services for added security</li>
+                                    <li>Payment plans for large orders</li>
+                                </ul>
+                                All payments are processed through secure banking channels with proper documentation.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">8. How long does shipping take?</div>
+                            <div class="faq-answer">
+                                Shipping times depend on destination and product type:
+                                <ul>
+                                    <li>Europe: 10-20 days by sea, 3-5 days by air</li>
+                                    <li>Middle East: 5-15 days by sea, 2-4 days by air</li>
+                                    <li>Asia: 15-30 days by sea, 4-7 days by air</li>
+                                    <li>North America: 20-35 days by sea, 5-8 days by air</li>
+                                </ul>
+                                We provide real-time tracking for all shipments.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">9. What about customs and documentation?</div>
+                            <div class="faq-answer">
+                                We handle all export documentation including:
+                                <ul>
+                                    <li>Commercial invoice and packing list</li>
+                                    <li>Certificate of origin</li>
+                                    <li>Phytosanitary certificate</li>
+                                    <li>Health certificates</li>
+                                    <li>Bill of lading/Air waybill</li>
+                                    <li>Insurance certificates</li>
+                                </ul>
+                                Our team ensures compliance with import regulations of destination countries.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">10. Can I request samples before ordering?</div>
+                            <div class="faq-answer">
+                                Yes, sample requests are encouraged. You can:
+                                <ul>
+                                    <li>Request samples directly from suppliers</li>
+                                    <li>Pay for samples and shipping</li>
+                                    <li>Receive samples within 5-10 business days</li>
+                                    <li>Sample cost is often deducted from first bulk order</li>
+                                </ul>
+                                This helps ensure product quality meets your specifications.
+                            </div>
+                        </div>
+
+                        <h3 class="category-title">For Suppliers & Farmers</h3>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">11. How do I become a verified supplier?</div>
+                            <div class="faq-answer">
+                                The supplier verification process includes:
+                                <ol>
+                                    <li>Complete online registration with business details</li>
+                                    <li>Submit required documents (business license, tax registration)</li>
+                                    <li>Provide quality certifications and production capacity</li>
+                                    <li>On-site inspection by our quality team</li>
+                                    <li>Product sampling and testing</li>
+                                    <li>Final approval and onboarding to the platform</li>
+                                </ol>
+                                The process typically takes 2-3 weeks.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">12. What are the fees for suppliers?</div>
+                            <div class="faq-answer">
+                                Our fee structure is transparent:
+                                <ul>
+                                    <li><strong>Platform Subscription:</strong> Monthly access fee based on features (Basic: $99, Premium: $299)</li>
+                                    <li><strong>Success Commission:</strong> 3-7% of completed order value</li>
+                                    <li><strong>Premium Services:</strong> Optional quality assurance and marketing packages</li>
+                                    <li><strong>No hidden charges:</strong> All fees are disclosed upfront</li>
+                                </ul>
+                                Commission rates decrease with higher order volumes.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">13. How do I handle logistics and shipping?</div>
+                            <div class="faq-answer">
+                                We offer comprehensive logistics support:
+                                <ul>
+                                    <li>Coordination with certified freight forwarders</li>
+                                    <li>Customs clearance assistance</li>
+                                    <li>Documentation preparation</li>
+                                    <li>Real-time shipment tracking</li>
+                                    <li>Insurance coordination</li>
+                                    <li>Port handling arrangements</li>
+                                </ul>
+                                Suppliers can choose to handle their own logistics or use our managed services.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">14. How are payments processed for suppliers?</div>
+                            <div class="faq-answer">
+                                Payment processing for suppliers:
+                                <ul>
+                                    <li>Payments released upon successful delivery and acceptance</li>
+                                    <li>Funds transferred within 7-14 days after delivery confirmation</li>
+                                    <li>Multiple currency support (USD, EUR, GBP)</li>
+                                    <li>Secure bank transfers to your account</li>
+                                    <li>Transparent fee breakdown with each payment</li>
+                                </ul>
+                                We ensure timely payments to maintain strong supplier relationships.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">15. Can I list multiple products?</div>
+                            <div class="faq-answer">
+                                Yes, verified suppliers can list multiple products:
+                                <ul>
+                                    <li>Basic plan: Up to 10 product listings</li>
+                                    <li>Premium plan: Unlimited product listings</li>
+                                    <li>Each product requires complete specifications and certifications</li>
+                                    <li>High-quality images and documentation required</li>
+                                    <li>Regular updates on availability and pricing</li>
+                                </ul>
+                                Our team helps optimize your product listings for better visibility.
+                            </div>
+                        </div>
+
+                        <h3 class="category-title">Quality & Compliance</h3>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">16. What quality certifications do you recognize?</div>
+                            <div class="faq-answer">
+                                We recognize and verify major international certifications:
+                                <ul>
+                                    <li>Organic certifications (EU, USDA, JAS)</li>
+                                    <li>GlobalG.A.P. certification</li>
+                                    <li>ISO 22000 (Food Safety Management)</li>
+                                    <li>HACCP certification</li>
+                                    <li>Halal certification</li>
+                                    <li>Kosher certification</li>
+                                    <li>BRC Global Standard</li>
+                                    <li>IFS Food Standard</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">17. What happens if quality standards aren't met?</div>
+                            <div class="faq-answer">
+                                Our quality guarantee ensures:
+                                <ul>
+                                    <li>Pre-shipment inspection catches issues early</li>
+                                    <li>Right to reject non-compliant shipments</li>
+                                    <li>Supplier performance tracking and ratings</li>
+                                    <li>Financial protection for quality issues</li>
+                                    <li>Continuous improvement programs for suppliers</li>
+                                </ul>
+                                We maintain a less than 1% quality rejection rate.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">18. How do you handle product recalls?</div>
+                            <div class="faq-answer">
+                                Our recall management process:
+                                <ul>
+                                    <li>Immediate notification to all affected buyers</li>
+                                    <li>Full traceability from farm to destination</li>
+                                    <li>Coordination with relevant health authorities</li>
+                                    <li>Financial compensation according to terms</li>
+                                    <li>Root cause analysis and preventive measures</li>
+                                </ul>
+                                We maintain comprehensive records for quick response.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">19. Are there insurance options available?</div>
+                            <div class="faq-answer">
+                                Yes, we offer comprehensive insurance options:
+                                <ul>
+                                    <li>Marine cargo insurance</li>
+                                    <li>Product liability insurance</li>
+                                    <li>Transit insurance</li>
+                                    <li>Temperature control insurance for perishables</li>
+                                    <li>Customized insurance packages</li>
+                                </ul>
+                                Insurance costs are typically 1-2% of shipment value.
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">20. How do I contact customer support?</div>
+                            <div class="faq-answer">
+                                Our support team is available through multiple channels:
+                                <ul>
+                                    <li><strong>Email:</strong> support@tradcod.com (response within 24 hours)</li>
+                                    <li><strong>Phone:</strong> +20 123 456 789 (Business hours: 8 AM - 6 PM GMT+2)</li>
+                                    <li><strong>Live Chat:</strong> Available on our website during business hours</li>
+                                    <li><strong>Emergency:</strong> +20 987 654 321 (For shipment emergencies)</li>
+                                    <li><strong>Dedicated Account Managers:</strong> For premium clients</li>
+                                </ul>
+                                We provide support in English, Arabic, and French.
+                            </div>
+                        </div>
+
+                        <div class="contact-support">
+                            <h3>Still Have Questions?</h3>
+                            <p class="lead">Our dedicated support team is here to help you succeed in international agricultural trade.</p>
+                            <div class="mt-4">
+                                <a href="contact.html" class="btn btn-light btn-lg mr-3">
+                                    <i class="fa fa-envelope"></i> Contact Support
+                                </a>
+                                <a href="tel:+20123456789" class="btn btn-outline-light btn-lg">
+                                    <i class="fa fa-phone"></i> Call Us Now
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h5>About Tradcod</h5>
+                    <p>Transforming African agriculture exports through technology, trust, and transparent execution.</p>
+                </div>
+                <div class="col-md-3">
+                    <h5>Quick Links</h5>
+                    <ul>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="how-it-works.html">How It Works</a></li>
+                        <li><a href="faq.html">FAQ</a></li>
+                        <li><a href="contact.html">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Contact</h5>
+                    <ul>
+                        <li><a href="tel:+20123456789"><i class="fa fa-phone"></i> +20 123 456 789</a></li>
+                        <li><a href="mailto:info@tradcod.com"><i class="fa fa-envelope"></i> info@tradcod.com</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Follow Us</h5>
+                    <ul class="social">
+                        <li><a href="#"><i class="fab fa-linkedin"></i></a></li>
+                        <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                        <li><a href="#"><i class="fab fa-facebook"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <p class="copyright">&copy; 2024 Tradcod | Agricultural Export Platform. All rights reserved.</p>
+    </footer>
+
+    <script type="text/javascript" src="assets/js/jquery.js"></script>
+    <script type="text/javascript" src="assets/js/jquery-migrate.js"></script>
+    <script type="text/javascript" src="assets/packages/bootstrap/libraries/popper.js"></script>
+    <script type="text/javascript" src="assets/packages/bootstrap/bootstrap.js"></script>
+    <script type="text/javascript" src="assets/packages/o2system-ui/o2system-ui.js"></script>
+    <script type="text/javascript" src="assets/js/theme.js"></script>
+    
+    <script>
+        // FAQ Accordion Functionality
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const isActive = question.classList.contains('active');
+                
+                // Close all answers
+                document.querySelectorAll('.faq-answer').forEach(ans => {
+                    ans.style.display = 'none';
+                });
+                document.querySelectorAll('.faq-question').forEach(q => {
+                    q.classList.remove('active');
+                });
+                
+                // If not active, open this one
+                if (!isActive) {
+                    answer.style.display = 'block';
+                    question.classList.add('active');
+                }
+            });
+        });
+        
+        // Product Category Tabs
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const category = tab.getAttribute('data-category');
+                
+                // Update active tab
+                document.querySelectorAll('.category-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                tab.classList.add('active');
+                
+                // Show corresponding content
+                document.querySelectorAll('.category-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(category).classList.add('active');
+            });
+        });
+        
+        // FAQ Search Functionality
+        document.getElementById('faq-search').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            document.querySelectorAll('.faq-item').forEach(item => {
+                const question = item.querySelector('.faq-question').textContent.toLowerCase();
+                const answer = item.querySelector('.faq-answer').textContent.toLowerCase();
+                
+                if (question.includes(searchTerm) || answer.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

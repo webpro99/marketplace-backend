@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tradcod | Checkout</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic" rel="stylesheet" type="text/css">
+    <link href="assets/fonts/sb-bistro/sb-bistro.css" rel="stylesheet" type="text/css">
+    <link href="assets/fonts/font-awesome/font-awesome.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/bootstrap/bootstrap.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/o2system-ui/o2system-ui.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/owl-carousel/owl-carousel.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/cloudzoom/cloudzoom.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/thumbelina/thumbelina.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/bootstrap-touchspin/bootstrap-touchspin.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/css/theme.css">
+    <style>
+        .invoice-preview {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .invoice-header {
+            border-bottom: 2px solid #27ae60;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .invoice-table th, .invoice-table td {
+            border: 1px solid #dee2e6;
+            padding: 10px;
+            text-align: left;
+        }
+        .invoice-table th {
+            background-color: #f8f9fa;
+        }
+        .totals-table {
+            width: 100%;
+            margin-top: 20px;
+        }
+        .totals-table td {
+            padding: 5px 0;
+        }
+        .totals-table tr.total-row td {
+            border-top: 2px solid #dee2e6;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .form-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .payment-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .payment-method {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .payment-method:hover {
+            border-color: #27ae60;
+            background-color: #f8fff9;
+        }
+        .payment-method.selected {
+            border-color: #27ae60;
+            background-color: #e8f5e9;
+        }
+        .btn-invoice {
+            background: #27ae60;
+            color: white;
+            border: none;
+        }
+        .btn-invoice:hover {
+            background: #219653;
+            color: white;
+        }
+        .shipping-options {
+            margin-top: 15px;
+        }
+        .form-group.required label:after {
+            content: " *";
+            color: #e74c3c;
+        }
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.875em;
+            display: none;
+        }
+        .additional-costs {
+            margin-top: 15px;
+        }
+        .additional-cost-item {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <nav class="navbar fixed-top navbar-expand-md navbar-dark bg-transparent" id="page-navigation">
+            <div class="container">
+                <a href="index.html" class="navbar-brand">
+                    <img src="assets/img/logo/logo.png" alt="Tradcod">
+                </a>
+
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarcollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarcollapse">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <a href="shop.html" class="nav-link">Marketplace</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="auction.html" class="nav-link">Auctions</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="how-it-works.html" class="nav-link">How It Works</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="about.html" class="nav-link">About Us</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="faq.html" class="nav-link">FAQ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="register.html" class="nav-link">Register</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="login.html" class="nav-link">Login</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <div class="avatar-header"><img src="assets/img/logo/avatar.jpg"></div> bahy
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                <a class="dropdown-item" href="transaction.html">Transactions History</a>
+                                <a class="dropdown-item" href="setting.html">Settings</a>
+                            </div>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="javascript:void(0)" class="nav-link dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fa fa-shopping-basket"></i> <span class="badge badge-primary">3</span>
+                            </a>
+                            <div class="dropdown-menu shopping-cart">
+                                <ul>
+                                    <li>
+                                        <div class="drop-title">Your Cart</div>
+                                    </li>
+                                    <li>
+                                        <div class="shopping-cart-list">
+                                            <div class="media">
+                                                <img class="d-flex mr-3" src="assets/img/products/frozen-pumpkin.jpg" width="60">
+                                                <div class="media-body">
+                                                    <h5><a href="javascript:void(0)">Frozen Pumpkin Grade A</a></h5>
+                                                    <p class="price">
+                                                        <span>€960.00/Ton</span>
+                                                    </p>
+                                                    <p class="text-muted">Qty: 24 Tons</p>
+                                                </div>
+                                            </div>
+                                            <div class="media">
+                                                <img class="d-flex mr-3" src="assets/img/products/frozen-strawberries-a.jpg" width="60">
+                                                <div class="media-body">
+                                                    <h5><a href="javascript:void(0)">Frozen Strawberries Grade A</a></h5>
+                                                    <p class="price">
+                                                        <span>€900.00/Ton</span>
+                                                    </p>
+                                                    <p class="text-muted">Qty: 24 Tons</p>
+                                                </div>
+                                            </div>
+                                            <div class="media">
+                                                <img class="d-flex mr-3" src="assets/img/products/frozen-strawberries-b.jpg" width="60">
+                                                <div class="media-body">
+                                                    <h5><a href="javascript:void(0)">Frozen Strawberries Grade B</a></h5>
+                                                    <p class="price">
+                                                        <span>€860.00/Ton</span>
+                                                    </p>
+                                                    <p class="text-muted">Qty: 24 Tons</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <div class="drop-title d-flex justify-content-between">
+                                            <span>Total:</span>
+                                            <span class="text-primary"><strong>€65,280.00</strong></span>
+                                        </div>
+                                    </li>
+                                    <li class="d-flex justify-content-between pl-3 pr-3 pt-3">
+                                        <a href="cart.html" class="btn btn-default">View Cart</a>
+                                        <a href="checkout.html" class="btn btn-primary">Checkout</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </div>
+    
+    <div id="page-content" class="page-content">
+        <div class="banner">
+            <div class="jumbotron jumbotron-bg text-center rounded-0" style="background-image: url('assets/img/bg-header.jpg');">
+                <div class="container">
+                    <h1 class="pt-5">
+                        Checkout
+                    </h1>
+                    <p class="lead">
+                        Complete your purchase and generate your pro forma invoice.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <section id="checkout">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xs-12 col-sm-7">
+                        <div class="form-section">
+                            <h5 class="mb-3">BILLING DETAILS</h5>
+                            <form id="billing-form" class="bill-detail">
+                                <fieldset>
+                                    <div class="form-group row">
+                                        <div class="col">
+                                            <label for="firstName">First Name</label>
+                                            <input id="firstName" class="form-control" placeholder="First Name" type="text" required>
+                                            <div class="error-message" id="firstNameError">Please enter your first name</div>
+                                        </div>
+                                        <div class="col">
+                                            <label for="lastName">Last Name</label>
+                                            <input id="lastName" class="form-control" placeholder="Last Name" type="text" required>
+                                            <div class="error-message" id="lastNameError">Please enter your last name</div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="companyName">Company Name</label>
+                                        <input id="companyName" class="form-control" placeholder="Company Name" type="text" required>
+                                        <div class="error-message" id="companyNameError">Please enter your company name</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="address">Address</label>
+                                        <textarea id="address" class="form-control" placeholder="Address" required></textarea>
+                                        <div class="error-message" id="addressError">Please enter your address</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="city">Town / City</label>
+                                        <input id="city" class="form-control" placeholder="Town / City" type="text" required>
+                                        <div class="error-message" id="cityError">Please enter your city</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="country">Country</label>
+                                        <input id="country" class="form-control" placeholder="Country" type="text" required>
+                                        <div class="error-message" id="countryError">Please enter your country</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="postcode">Postcode / Zip</label>
+                                        <input id="postcode" class="form-control" placeholder="Postcode / Zip" type="text" required>
+                                        <div class="error-message" id="postcodeError">Please enter your postcode</div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col">
+                                            <label for="email">Email Address</label>
+                                            <input id="email" class="form-control" placeholder="Email Address" type="email" required>
+                                            <div class="error-message" id="emailError">Please enter a valid email address</div>
+                                        </div>
+                                        <div class="col">
+                                            <label for="phone">Phone Number</label>
+                                            <input id="phone" class="form-control" placeholder="Phone Number" type="tel" required>
+                                            <div class="error-message" id="phoneError">Please enter your phone number</div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="checkbox" id="differentAddress"> 
+                                        <label for="differentAddress">Ship to a different address?</label>
+                                    </div>
+                                    <div id="shippingAddress" style="display: none;">
+                                        <h6 class="mt-3 mb-3">SHIPPING ADDRESS</h6>
+                                        <div class="form-group">
+                                            <label for="shippingCompany">Company Name</label>
+                                            <input id="shippingCompany" class="form-control" placeholder="Company Name" type="text">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="shippingAddress">Address</label>
+                                            <textarea id="shippingAddress" class="form-control" placeholder="Address"></textarea>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="shippingCity">Town / City</label>
+                                            <input id="shippingCity" class="form-control" placeholder="Town / City" type="text">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="shippingCountry">Country</label>
+                                            <input id="shippingCountry" class="form-control" placeholder="Country" type="text">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="shippingPostcode">Postcode / Zip</label>
+                                            <input id="shippingPostcode" class="form-control" placeholder="Postcode / Zip" type="text">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="orderNotes">Order Notes</label>
+                                        <textarea id="orderNotes" class="form-control" placeholder="Order Notes"></textarea>
+                                    </div>
+                                </fieldset>
+                            </form>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h5 class="mb-3">SHIPPING METHOD</h5>
+                            <div class="shipping-options">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="shippingMethod" id="shippingOcean" value="ocean" checked>
+                                    <label class="form-check-label" for="shippingOcean">
+                                        Ocean Freight (15-30 days) - €2,500.00
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="shippingMethod" id="shippingAir" value="air">
+                                    <label class="form-check-label" for="shippingAir">
+                                        Air Freight (3-7 days) - €8,500.00
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h5 class="mb-3">ADDITIONAL COSTS</h5>
+                            <div class="additional-costs">
+                                <div class="form-group additional-cost-item">
+                                    <label for="insuranceCost">Insurance</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">€</span>
+                                        </div>
+                                        <input type="number" class="form-control" id="insuranceCost" value="1305.60" min="0" step="0.01">
+                                    </div>
+                                </div>
+                                <div class="form-group additional-cost-item">
+                                    <label for="legalCost">Legal/Consular</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">€</span>
+                                        </div>
+                                        <input type="number" class="form-control" id="legalCost" value="350.00" min="0" step="0.01">
+                                    </div>
+                                </div>
+                                <div class="form-group additional-cost-item">
+                                    <label for="inspectionCost">Inspection/Certification</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">€</span>
+                                        </div>
+                                        <input type="number" class="form-control" id="inspectionCost" value="450.00" min="0" step="0.01">
+                                    </div>
+                                </div>
+                                <div class="form-group additional-cost-item">
+                                    <label for="otherCost1">Other (specify)</label>
+                                    <input type="text" class="form-control mb-2" id="otherDescription1" placeholder="Description">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">€</span>
+                                        </div>
+                                        <input type="number" class="form-control" id="otherCost1" value="0" min="0" step="0.01">
+                                    </div>
+                                </div>
+                                <div class="form-group additional-cost-item">
+                                    <label for="otherCost2">Other (specify)</label>
+                                    <input type="text" class="form-control mb-2" id="otherDescription2" placeholder="Description">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">€</span>
+                                        </div>
+                                        <input type="number" class="form-control" id="otherCost2" value="0" min="0" step="0.01">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-xs-12 col-sm-5">
+                        <div class="form-section">
+                            <h5 class="mb-3">YOUR ORDER</h5>
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th class="text-right">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                Frozen Pumpkin Grade A x 24 Tons
+                                            </td>
+                                            <td class="text-right">
+                                                €23,040.00
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                Frozen Strawberries Grade A x 24 Tons
+                                            </td>
+                                            <td class="text-right">
+                                                €21,600.00
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                Frozen Strawberries Grade B x 24 Tons
+                                            </td>
+                                            <td class="text-right">
+                                                €20,640.00
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td>
+                                                <strong>Cart Subtotal</strong>
+                                            </td>
+                                            <td class="text-right">
+                                                €65,280.00
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>Shipping</strong>
+                                            </td>
+                                            <td class="text-right" id="shippingCost">
+                                                €2,500.00
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>Insurance</strong>
+                                            </td>
+                                            <td class="text-right" id="insuranceDisplay">
+                                                €1,305.60
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>Legal/Consular</strong>
+                                            </td>
+                                            <td class="text-right" id="legalDisplay">
+                                                €350.00
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>Inspection/Cert.</strong>
+                                            </td>
+                                            <td class="text-right" id="inspectionDisplay">
+                                                €450.00
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong id="other1DisplayLabel">Other</strong>
+                                            </td>
+                                            <td class="text-right" id="other1Display">
+                                                €0.00
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong id="other2DisplayLabel">Other</strong>
+                                            </td>
+                                            <td class="text-right" id="other2Display">
+                                                €0.00
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <strong>ORDER TOTAL</strong>
+                                            </td>
+                                            <td class="text-right">
+                                                <strong id="orderTotal">€69,885.60</strong>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h5 class="mb-3">PAYMENT METHODS</h5>
+                            <div class="payment-methods">
+                                <div class="payment-method" data-method="bank-transfer">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" id="paymentBank" value="bank-transfer" checked>
+                                        <label class="form-check-label" for="paymentBank">
+                                            <strong>Direct Bank Transfer</strong>
+                                        </label>
+                                    </div>
+                                    <p class="mb-0 mt-2 small text-muted">Make your payment directly into our bank account. Please use your Order ID as the payment reference.</p>
+                                </div>
+                                <div class="payment-method" data-method="letter-credit">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" id="paymentLetter" value="letter-credit">
+                                        <label class="form-check-label" for="paymentLetter">
+                                            <strong>Letter of Credit (LC)</strong>
+                                        </label>
+                                    </div>
+                                    <p class="mb-0 mt-2 small text-muted">Secure payment method for international trade transactions.</p>
+                                </div>
+                                <div class="payment-method" data-method="credit-card">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="paymentMethod" id="paymentCard" value="credit-card">
+                                        <label class="form-check-label" for="paymentCard">
+                                            <strong>Credit Card</strong>
+                                        </label>
+                                    </div>
+                                    <p class="mb-0 mt-2 small text-muted">Pay securely using your credit card.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="termsAgree" required>
+                                <label class="form-check-label" for="termsAgree">
+                                    I've read & accept the <a href="terms.html" target="_blank">terms & conditions</a>
+                                </label>
+                                <div class="error-message" id="termsError">You must accept the terms and conditions</div>
+                            </div>
+                            
+                            <button id="generateInvoice" class="btn btn-primary btn-lg btn-block">
+                                GENERATE PRO FORMA INVOICE <i class="fa fa-file-invoice"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Invoice Preview Section -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div id="invoicePreview" class="invoice-preview">
+                            <div class="invoice-header">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h3>PRO FORMA INVOICE</h3>
+                                        <h5>Tradcod Ltd.</h5>
+                                        <p>28 Eltayran St.- Nasr City<br>
+                                        [Nasr city, ST, Cairo - Egypt]<br>
+                                        Phone: +201067080621<br>
+                                        Email: ceo@tradcod.com<br>
+                                        Website: https://tradcod.com/</p>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <p><strong>Date:</strong> <span id="invoiceDate"></span><br>
+                                        <strong>Validation Date:</strong> <span id="validationDate"></span><br>
+                                        <strong>Invoice #:</strong> <span id="invoiceNumber"></span><br>
+                                        <strong>Customer ID:</strong> <span id="customerId"></span></p>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <h6>Offer to:</h6>
+                                        <p id="customerDetails"></p>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <h6>SHIPPING DETAILS</h6>
+                                        <p><strong>Freight Type:</strong> <span id="freightType">Ocean</span><br>
+                                        <strong>Est Ship Date:</strong> <span id="shipDate">TBA</span><br>
+                                        <strong>Est Gross Weight:</strong> <span id="grossWeight">TBA</span><br>
+                                        <strong>Est Cubic Weight:</strong> <span id="cubicWeight">TBA</span><br>
+                                        <strong>Total Packages:</strong> <span id="totalPackages">72 Tons</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="table-responsive mt-4">
+                                <table class="invoice-table">
+                                    <thead>
+                                        <tr>
+                                            <th>PART NUMBER</th>
+                                            <th>DESCRIPTION</th>
+                                            <th>QTY / Tons</th>
+                                            <th>Pack Carton</th>
+                                            <th>Fob Price</th>
+                                            <th>TOTAL AMOUNT</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>1</td>
+                                            <td>Frozen Pumpkin Grad A with official Cert.</td>
+                                            <td>24</td>
+                                            <td>10Kg</td>
+                                            <td>€960.00</td>
+                                            <td>€23,040.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td>2</td>
+                                            <td>Frozen Strawberries Grad A with official Cert.</td>
+                                            <td>24</td>
+                                            <td>10Kg</td>
+                                            <td>€900.00</td>
+                                            <td>€21,600.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td>3</td>
+                                            <td>Frozen Strawberries Grad B with official Cert.</td>
+                                            <td>24</td>
+                                            <td>10Kg</td>
+                                            <td>€860.00</td>
+                                            <td>€20,640.00</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <h6>TERMS OF SALE AND OTHER COMMENTS</h6>
+                                    <p>Payment Terms: <span id="paymentTerms">Bank Transfer</span><br>
+                                    Delivery: <span id="deliveryTerms">FOB</span><br>
+                                    Validity: This proforma invoice is valid for 30 days from the date of issue.</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="totals-table">
+                                        <tr>
+                                            <td>Subtotal</td>
+                                            <td class="text-right">€65,280.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Freight</td>
+                                            <td class="text-right" id="invoiceFreight">€2,500.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Insurance</td>
+                                            <td class="text-right" id="invoiceInsurance">€1,305.60</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Legal/Consular</td>
+                                            <td class="text-right" id="invoiceLegal">€350.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Inspection/Cert.</td>
+                                            <td class="text-right" id="invoiceInspection">€450.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td id="invoiceOther1Label">Other</td>
+                                            <td class="text-right" id="invoiceOther1">€0.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td id="invoiceOther2Label">Other</td>
+                                            <td class="text-right" id="invoiceOther2">€0.00</td>
+                                        </tr>
+                                        <tr class="total-row">
+                                            <td>TOTAL</td>
+                                            <td class="text-right" id="invoiceTotal">€69,885.60</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Currency</td>
+                                            <td class="text-right">EUR</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <h6>ADDITIONAL DETAILS</h6>
+                                    <p><strong>Country of Origin:</strong> Egypt<br>
+                                    <strong>Port of Embarkation:</strong> Alexandria<br>
+                                    <strong>Port of Discharge:</strong> <span id="dischargePort"></span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Reason for Export:</h6>
+                                    <p>Commercial Transaction</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <p>I certify the above to be true and correct to the best of my knowledge.</p>
+                                    <p>x _________________________<br>
+                                    <strong id="signatoryName"></strong><br>
+                                    <span id="signatoryCompany">Tradcod Ltd.</span></p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12 text-center">
+                                    <button id="downloadInvoice" class="btn btn-invoice mr-2">
+                                        <i class="fa fa-download"></i> DOWNLOAD INVOICE
+                                    </button>
+                                    <button id="printInvoice" class="btn btn-invoice">
+                                        <i class="fa fa-print"></i> PRINT INVOICE
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h5>About Tradcod</h5>
+                    <p>Transforming African agriculture exports through technology, trust, and transparent execution.</p>
+                </div>
+                <div class="col-md-3">
+                    <h5>Quick Links</h5>
+                    <ul>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="how-it-works.html">How It Works</a></li>
+                        <li><a href="faq.html">FAQ</a></li>
+                        <li><a href="contact.html">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Contact</h5>
+                    <ul>
+                        <li><a href="tel:+20123456789"><i class="fa fa-phone"></i> +20 123 456 789</a></li>
+                        <li><a href="mailto:info@tradcod.com"><i class="fa fa-envelope"></i> info@tradcod.com</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Follow Us</h5>
+                    <ul class="social">
+                        <li><a href="#"><i class="fab fa-linkedin"></i></a></li>
+                        <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                        <li><a href="#"><i class="fab fa-facebook"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <p class="copyright">&copy; 2024 Tradcod | Agricultural Export Platform. All rights reserved.</p>
+    </footer>
+
+    <script type="text/javascript" src="assets/js/jquery.js"></script>
+    <script type="text/javascript" src="assets/js/jquery-migrate.js"></script>
+    <script type="text/javascript" src="assets/packages/bootstrap/libraries/popper.js"></script>
+    <script type="text/javascript" src="assets/packages/bootstrap/bootstrap.js"></script>
+    <script type="text/javascript" src="assets/packages/o2system-ui/o2system-ui.js"></script>
+    <script type="text/javascript" src="assets/packages/owl-carousel/owl-carousel.js"></script>
+    <script type="text/javascript" src="assets/packages/cloudzoom/cloudzoom.js"></script>
+    <script type="text/javascript" src="assets/packages/thumbelina/thumbelina.js"></script>
+    <script type="text/javascript" src="assets/packages/bootstrap-touchspin/bootstrap-touchspin.js"></script>
+    <script type="text/javascript" src="assets/js/theme.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Toggle shipping address
+            $('#differentAddress').change(function() {
+                if($(this).is(':checked')) {
+                    $('#shippingAddress').slideDown();
+                } else {
+                    $('#shippingAddress').slideUp();
+                }
+            });
+            
+            // Payment method selection
+            $('.payment-method').click(function() {
+                $('.payment-method').removeClass('selected');
+                $(this).addClass('selected');
+                $(this).find('input[type="radio"]').prop('checked', true);
+            });
+            
+            // Update order summary when additional costs change
+            function updateOrderSummary() {
+                var subtotal = 65280;
+                var shipping = $('input[name="shippingMethod"]:checked').val() === 'ocean' ? 2500 : 8500;
+                var insurance = parseFloat($('#insuranceCost').val()) || 0;
+                var legal = parseFloat($('#legalCost').val()) || 0;
+                var inspection = parseFloat($('#inspectionCost').val()) || 0;
+                var other1 = parseFloat($('#otherCost1').val()) || 0;
+                var other2 = parseFloat($('#otherCost2').val()) || 0;
+                
+                var total = subtotal + shipping + insurance + legal + inspection + other1 + other2;
+                
+                // Update display
+                $('#shippingCost').text('€' + shipping.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                $('#insuranceDisplay').text('€' + insurance.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                $('#legalDisplay').text('€' + legal.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                $('#inspectionDisplay').text('€' + inspection.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                $('#other1Display').text('€' + other1.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                $('#other2Display').text('€' + other2.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                $('#orderTotal').text('€' + total.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                
+                // Update other labels if descriptions are provided
+                var other1Desc = $('#otherDescription1').val();
+                var other2Desc = $('#otherDescription2').val();
+                
+                if(other1Desc) {
+                    $('#other1DisplayLabel').text(other1Desc);
+                } else {
+                    $('#other1DisplayLabel').text('Other');
+                }
+                
+                if(other2Desc) {
+                    $('#other2DisplayLabel').text(other2Desc);
+                } else {
+                    $('#other2DisplayLabel').text('Other');
+                }
+            }
+            
+            // Shipping method change
+            $('input[name="shippingMethod"]').change(function() {
+                updateOrderSummary();
+            });
+            
+            // Additional costs change
+            $('#insuranceCost, #legalCost, #inspectionCost, #otherCost1, #otherCost2, #otherDescription1, #otherDescription2').on('input', function() {
+                updateOrderSummary();
+            });
+            
+            // Form validation
+            function validateForm() {
+                var isValid = true;
+                
+                // Reset error messages
+                $('.error-message').hide();
+                
+                // Check required fields
+                if($('#firstName').val() === '') {
+                    $('#firstNameError').show();
+                    isValid = false;
+                }
+                if($('#lastName').val() === '') {
+                    $('#lastNameError').show();
+                    isValid = false;
+                }
+                if($('#companyName').val() === '') {
+                    $('#companyNameError').show();
+                    isValid = false;
+                }
+                if($('#address').val() === '') {
+                    $('#addressError').show();
+                    isValid = false;
+                }
+                if($('#city').val() === '') {
+                    $('#cityError').show();
+                    isValid = false;
+                }
+                if($('#country').val() === '') {
+                    $('#countryError').show();
+                    isValid = false;
+                }
+                if($('#postcode').val() === '') {
+                    $('#postcodeError').show();
+                    isValid = false;
+                }
+                if($('#email').val() === '' || !isValidEmail($('#email').val())) {
+                    $('#emailError').show();
+                    isValid = false;
+                }
+                if($('#phone').val() === '') {
+                    $('#phoneError').show();
+                    isValid = false;
+                }
+                if(!$('#termsAgree').is(':checked')) {
+                    $('#termsError').show();
+                    isValid = false;
+                }
+                
+                return isValid;
+            }
+            
+            function isValidEmail(email) {
+                var re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+                return re.test(email);
+            }
+            
+            // Generate invoice
+            $('#generateInvoice').click(function() {
+                if(validateForm()) {
+                    // Set invoice details
+                    var today = new Date();
+                    var validationDate = new Date();
+                    validationDate.setDate(today.getDate() + 30);
+                    
+                    $('#invoiceDate').text(formatDate(today));
+                    $('#validationDate').text(formatDate(validationDate));
+                    $('#invoiceNumber').text('INV-' + today.getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000));
+                    $('#customerId').text('CUST-' + Math.floor(10000 + Math.random() * 90000));
+                    
+                    // Customer details
+                    var customerDetails = $('#firstName').val() + ' ' + $('#lastName').val() + '<br>';
+                    customerDetails += $('#companyName').val() + '<br>';
+                    customerDetails += $('#address').val() + '<br>';
+                    customerDetails += $('#city').val() + ', ' + $('#postcode').val() + '<br>';
+                    customerDetails += $('#country').val() + '<br>';
+                    customerDetails += 'Phone: ' + $('#phone').val() + '<br>';
+                    customerDetails += 'Email: ' + $('#email').val();
+                    
+                    $('#customerDetails').html(customerDetails);
+                    
+                    // Shipping details
+                    var freightType = $('input[name="shippingMethod"]:checked').val() === 'ocean' ? 'Ocean' : 'Air';
+                    $('#freightType').text(freightType);
+                    
+                    // Payment terms
+                    var paymentMethod = $('input[name="paymentMethod"]:checked').val();
+                    var paymentTerms = '';
+                    if(paymentMethod === 'bank-transfer') paymentTerms = 'Bank Transfer';
+                    else if(paymentMethod === 'letter-credit') paymentTerms = 'Letter of Credit';
+                    else if(paymentMethod === 'credit-card') paymentTerms = 'Credit Card';
+                    
+                    $('#paymentTerms').text(paymentTerms);
+                    
+                    // Discharge port based on country
+                    var country = $('#country').val().toLowerCase();
+                    var dischargePort = 'Rotterdam'; // Default
+                    if(country.includes('france')) dischargePort = 'Marseille';
+                    else if(country.includes('spain')) dischargePort = 'Barcelona';
+                    else if(country.includes('italy')) dischargePort = 'Genoa';
+                    else if(country.includes('germany')) dischargePort = 'Hamburg';
+                    else if(country.includes('uk') || country.includes('united kingdom')) dischargePort = 'Felixstowe';
+                    
+                    $('#dischargePort').text(dischargePort);
+                    
+                    // Signatory
+                    $('#signatoryName').text($('#firstName').val() + ' ' + $('#lastName').val());
+                    $('#signatoryCompany').text($('#companyName').val());
+                    
+                    // Update invoice totals
+                    var shippingCost = $('input[name="shippingMethod"]:checked').val() === 'ocean' ? 2500 : 8500;
+                    var insurance = parseFloat($('#insuranceCost').val()) || 0;
+                    var legal = parseFloat($('#legalCost').val()) || 0;
+                    var inspection = parseFloat($('#inspectionCost').val()) || 0;
+                    var other1 = parseFloat($('#otherCost1').val()) || 0;
+                    var other2 = parseFloat($('#otherCost2').val()) || 0;
+                    var subtotal = 65280;
+                    var total = subtotal + shippingCost + insurance + legal + inspection + other1 + other2;
+                    
+                    $('#invoiceFreight').text('€' + shippingCost.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                    $('#invoiceInsurance').text('€' + insurance.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                    $('#invoiceLegal').text('€' + legal.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                    $('#invoiceInspection').text('€' + inspection.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                    $('#invoiceOther1').text('€' + other1.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                    $('#invoiceOther2').text('€' + other2.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                    $('#invoiceTotal').text('€' + total.toLocaleString('en-US', {minimumFractionDigits: 2}));
+                    
+                    // Update other labels if descriptions are provided
+                    var other1Desc = $('#otherDescription1').val();
+                    var other2Desc = $('#otherDescription2').val();
+                    
+                    if(other1Desc) {
+                        $('#invoiceOther1Label').text(other1Desc);
+                    } else {
+                        $('#invoiceOther1Label').text('Other');
+                    }
+                    
+                    if(other2Desc) {
+                        $('#invoiceOther2Label').text(other2Desc);
+                    } else {
+                        $('#invoiceOther2Label').text('Other');
+                    }
+                    
+                    // Show invoice preview
+                    $('#invoicePreview').slideDown();
+                    
+                    // Scroll to invoice
+                    $('html, body').animate({
+                        scrollTop: $('#invoicePreview').offset().top - 100
+                    }, 1000);
+                }
+            });
+            
+            // Download invoice
+            $('#downloadInvoice').click(function() {
+                alert('Invoice download functionality would be implemented here.');
+                // In a real implementation, this would generate a PDF
+            });
+            
+            // Print invoice
+            $('#printInvoice').click(function() {
+                window.print();
+            });
+            
+            // Helper function to format date
+            function formatDate(date) {
+                var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                return months[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+
+            .role-selection {
+                margin-bottom: 20px;
+            }
+            .role-option {
+                display: flex;
+                align-items: center;
+                padding: 15px;
+                border: 2px solid #e9ecef;
+                border-radius: 5px;
+                margin-bottom: 10px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+            .role-option:hover {
+                border-color: #007bff;
+            }
+            .role-option.active {
+                border-color: #007bff;
+                background-color: rgba(0, 123, 255, 0.05);
+            }
+            .role-icon {
+                font-size: 24px;
+                margin-right: 15px;
+                color: #6c757d;
+            }
+            .role-option.active .role-icon {
+                color: #007bff;
+            }
+            .role-info h5 {
+                margin-bottom: 5px;
+                font-weight: 600;
+            }
+            .role-info p {
+                margin-bottom: 0;
+                font-size: 14px;
+                color: #6c757d;
+            }
+            .role-input {
+                display: none;
+            }
+            .additional-fields {
+                display: none;
+            }
+     

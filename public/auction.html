@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tradcod</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic" rel="stylesheet" type="text/css">
+    <link href="assets/fonts/sb-bistro/sb-bistro.css" rel="stylesheet" type="text/css">
+    <link href="assets/fonts/font-awesome/font-awesome.css" rel="stylesheet" type="text/css">
+
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/bootstrap/bootstrap.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/o2system-ui/o2system-ui.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/owl-carousel/owl-carousel.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/cloudzoom/cloudzoom.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/thumbelina/thumbelina.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/packages/bootstrap-touchspin/bootstrap-touchspin.css">
+    <link rel="stylesheet" type="text/css" media="all" href="assets/css/theme.css">
+
+    <style>
+        .auction-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 2;
+        }
+        .hot-deal-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #e67e22;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 2;
+        }
+        .countdown-timer {
+            font-family: monospace;
+            font-size: 14px;
+            color: #e74c3c;
+            font-weight: bold;
+            background: #fffaf0;
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid #e74c3c;
+            display: inline-block;
+        }
+        .bid-info {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #e67e22;
+        }
+        .current-bid {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .starting-bid {
+            font-size: 1rem;
+            color: #7f8c8d;
+            text-decoration: line-through;
+        }
+        .bid-btn {
+            background: linear-gradient(45deg, #e67e22, #e74c3c);
+            border: none;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .bid-btn:hover {
+            background: linear-gradient(45deg, #d35400, #c0392b);
+            color: white;
+            transform: translateY(-2px);
+        }
+        .watch-btn {
+            background: #3498db;
+            border: none;
+            color: white;
+        }
+        .quantity-badge {
+            background: #3498db;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .retail-badge {
+            background: #9b59b6;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .quality-badge {
+            background: #27ae60;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+        }
+        .bidder-count {
+            color: #e67e22;
+            font-weight: bold;
+        }
+        .auction-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .auction-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(230, 126, 34, 0.15);
+            border-color: #e67e22;
+        }
+        .bid-history {
+            max-height: 120px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+        }
+        .bid-item {
+            padding: 4px 8px;
+            border-left: 3px solid #3498db;
+            margin-bottom: 4px;
+            background: #f8f9fa;
+        }
+        .bid-item.my-bid {
+            border-left-color: #27ae60;
+            background: #e8f5e8;
+        }
+        .section-badge {
+            background: #2c3e50;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        .urgent-timer {
+            animation: pulse 2s infinite;
+            background: #e74c3c;
+            color: white;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <nav class="navbar fixed-top navbar-expand-md navbar-dark bg-transparent" id="page-navigation">
+            <div class="container">
+                <a href="index.html" class="navbar-brand">
+                    <img src="assets/img/logo/logo.png" alt="Freshcery">
+                </a>
+
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarcollapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarcollapse">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <a href="shop.html" class="nav-link">Retail Shop</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="auction.html" class="nav-link active">B2B Auctions</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="register.html" class="nav-link">Register</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="login.html" class="nav-link">Login</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="navbarDropdown" role="button" data-toggle="dropdown">
+                                <div class="avatar-header"><img src="assets/img/logo/avatar.jpg"></div> <span id="navbarUser">Guest</span>
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                <a class="dropdown-item" href="transaction.html">Bid History</a>
+                                <a class="dropdown-item" href="setting.html">Settings</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="importer.html">Importer Portal</a>
+                                <a class="dropdown-item" href="supplier.html">Supplier Portal</a>
+                            </div>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a href="javascript:void(0)" class="nav-link dropdown-toggle" data-toggle="dropdown">
+                                <i class="fa fa-gavel"></i> <span class="badge badge-warning" id="liveAuctionsCount">15</span>
+                            </a>
+                            <div class="dropdown-menu shopping-cart">
+                                <ul>
+                                    <li>
+                                        <div class="drop-title">Your Active Bids</div>
+                                    </li>
+                                    <li>
+                                        <div class="shopping-cart-list">
+                                            <div class="media">
+                                                <img class="d-flex mr-3" src="assets/img/vegetables.jpg" width="60" height="60" style="object-fit: cover;">
+                                                <div class="media-body">
+                                                    <h6>Organic Carrots</h6>
+                                                    <p class="price mb-1">
+                                                        <span class="text-success"><strong>$2.75/kg</strong></span>
+                                                    </p>
+                                                    <p class="text-muted mb-1">Ends in: <span class="countdown-timer">02:15:30</span></p>
+                                                    <button class="btn btn-sm btn-warning" onclick="showBidModal('carrots')">Increase Bid</button>
+                                                </div>
+                                            </div>
+                                            <div class="media">
+                                                <img class="d-flex mr-3" src="assets/img/fruits.jpg" width="60" height="60" style="object-fit: cover;">
+                                                <div class="media-body">
+                                                    <h6>Fresh Tomatoes</h6>
+                                                    <p class="price mb-1">
+                                                        <span class="text-danger"><strong>$1.85/kg</strong></span>
+                                                    </p>
+                                                    <p class="text-muted mb-1">Ends in: <span class="countdown-timer">04:30:15</span></p>
+                                                    <button class="btn btn-sm btn-warning" onclick="showBidModal('tomatoes')">Rebid</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    <li class="d-flex justify-content-between pl-3 pr-3 pt-3">
+                                        <a href="importer.html" class="btn btn-default">Bid Management</a>
+                                        <a href="auction.html" class="btn btn-primary">View All</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <div id="page-content" class="page-content">
+        <!-- Main Banner -->
+        <div class="banner">
+            <div class="jumbotron jumbotron-bg text-center rounded-0" style="background-image: url('assets/img/bg-header.jpg');">
+                <div class="container">
+                    <h1 class="pt-5">
+                        Agricultural Auctions
+                    </h1>
+                    <p class="lead">
+                        Source premium fruits and vegetables directly from Egyptian growers through competitive bidding
+                    </p>
+                    <div class="mt-4">
+                        <a href="register.html" class="btn btn-warning btn-lg mr-3">
+                            <i class="fa fa-user-plus"></i> Join Auctions
+                        </a>
+                        <a href="#live-auctions" class="btn btn-outline-light btn-lg">
+                            <i class="fa fa-gavel"></i> Browse Live Auctions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Auction Stats -->
+        <div class="bg-dark text-white py-3">
+            <div class="container">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <h4 class="mb-0 text-warning" id="statsLive">15</h4>
+                        <small>Live Auctions</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h4 class="mb-0 text-info" id="statsBids">203</h4>
+                        <small>Bids Today</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h4 class="mb-0 text-success" id="statsBidders">67</h4>
+                        <small>Active Bidders</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h4 class="mb-0 text-primary" id="statsVolume">$124.8K</h4>
+                        <small>Trading Volume</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auction Categories -->
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="shop-categories owl-carousel mt-5">
+                        <div class="item">
+                            <a href="#vegetables-auctions">
+                                <div class="media d-flex align-items-center justify-content-center">
+                                    <span class="d-flex mr-2"><i class="sb-bistro-carrot"></i></span>
+                                    <div class="media-body">
+                                        <h5>Vegetables</h5>
+                                        <p>Freshly Harvested Vegetables</p>
+                                        <small class="badge badge-primary">8 Live Auctions</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="item">
+                            <a href="#fruits-auctions">
+                                <div class="media d-flex align-items-center justify-content-center">
+                                    <span class="d-flex mr-2"><i class="sb-bistro-apple"></i></span>
+                                    <div class="media-body">
+                                        <h5>Fruits</h5>
+                                        <p>Seasonal Fresh Fruits</p>
+                                        <small class="badge badge-primary">6 Live Auctions</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="item">
+                            <a href="#citrus-auctions">
+                                <div class="media d-flex align-items-center justify-content-center">
+                                    <span class="d-flex mr-2"><i class="fa fa-lemon"></i></span>
+                                    <div class="media-body">
+                                        <h5>Citrus</h5>
+                                        <p>Oranges, Lemons & More</p>
+                                        <small class="badge badge-primary">4 Live Auctions</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="item">
+                            <a href="#herbs-auctions">
+                                <div class="media d-flex align-items-center justify-content-center">
+                                    <span class="d-flex mr-2"><i class="fa fa-leaf"></i></span>
+                                    <div class="media-body">
+                                        <h5>Herbs</h5>
+                                        <p>Fresh Herbs & Spices</p>
+                                        <small class="badge badge-primary">3 Live Auctions</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="item">
+                            <a href="#organic-auctions">
+                                <div class="media d-flex align-items-center justify-content-center">
+                                    <span class="d-flex mr-2"><i class="fa fa-seedling"></i></span>
+                                    <div class="media-body">
+                                        <h5>Organic</h5>
+                                        <p>Certified Organic Produce</p>
+                                        <small class="badge badge-primary">7 Live Auctions</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters Section -->
+        <section id="auction-filters" class="bg-light py-4">
+            <div class="container">
+                <div class="filter-section">
+                    <h5 class="mb-3"><i class="fa fa-filter"></i> Filter Auctions</h5>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select class="form-control" id="categoryFilter">
+                                    <option value="">All Categories</option>
+                                    <option value="vegetables">Vegetables</option>
+                                    <option value="fruits">Fruits</option>
+                                    <option value="citrus">Citrus</option>
+                                    <option value="herbs">Herbs</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Quantity Range</label>
+                                <select class="form-control" id="quantityFilter">
+                                    <option value="">Any Quantity</option>
+                                    <option value="0-500">Up to 500kg</option>
+                                    <option value="500-1000">500-1000kg</option>
+                                    <option value="1000+">1000kg+</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>Time Ending</label>
+                                <select class="form-control" id="timeFilter">
+                                    <option value="">Any Time</option>
+                                    <option value="1">Ending in 1 hour</option>
+                                    <option value="6">Ending in 6 hours</option>
+                                    <option value="24">Ending in 24 hours</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button class="btn btn-warning btn-block" onclick="applyAuctionFilters()">
+                                    <i class="fa fa-search"></i> Apply Filters
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ending Soon Auctions -->
+        <section id="ending-soon" class="bg-white py-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h2 class="title">Ending Soon <span class="section-badge">Urgent Bidding</span></h2>
+                        <p class="lead">Auctions closing in the next 3 hours - Last chance to bid!</p>
+                        
+                        <div class="product-carousel owl-carousel">
+                            <!-- Auction 1: Ending in 30 minutes -->
+                            <div class="item">
+                                <div class="card card-product auction-card">
+                                    <div class="card-ribbon">
+                                        <div class="card-ribbon-container right">
+                                            <span class="ribbon ribbon-danger">ENDING SOON</span>
+                                        </div>
+                                    </div>
+                                    <div class="card-badge position-relative">
+                                        <div class="auction-badge urgent-timer">ENDS IN 30MIN</div>
+                                        <div class="hot-deal-badge">-15%</div>
+                                        <img src="assets/img/vegetables.jpg" alt="Organic Carrots" class="card-img-top" style="height: 200px; object-fit: cover;">
+                                    </div>
+                                    <div class="card-body">
+                                        <h4 class="card-title">
+                                            <a href="detail-product.html">Premium Organic Carrots</a>
+                                            <span class="quality-badge">Grade A</span>
+                                        </h4>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="quantity-badge">1,000 kg</span>
+                                            <span class="bidder-count"><i class="fa fa-users"></i> 12 bidders</span>
+                                        </div>
+                                        <div class="bid-info">
+                                            <div class="current-bid">$2.75/kg</div>
+                                            <div class="starting-bid">Starting: $2.20/kg</div>
+                                            <div class="countdown-timer">00:29:45</div>
+                                        </div>
+                                        <div class="bid-history mb-3">
+                                            <small class="text-muted">Recent bids:</small>
+                                            <div class="bid-item my-bid">
+                                                <strong>You:</strong> $2.75/kg (2 min ago)
+                                            </div>
+                                            <div class="bid-item">
+                                                <strong>Global Foods:</strong> $2.70/kg (5 min ago)
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-block bid-btn mt-2" onclick="showBidModal('carrots')">
+                                            <i class="fa fa-gavel"></i> Increase Bid
+                                        </button>
+                                        <small class="text-muted d-block text-center mt-2">
+                                            Next bid: $2.80/kg | Min increment: $0.05
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Auction 2: Hot Deal -->
+                            <div class="item">
+                                <div class="card card-product auction-card">
+                                    <div class="card-badge position-relative">
+                                        <div class="auction-badge">ENDS IN 1HR</div>
+                                        <div class="hot-deal-badge" style="background: #e74c3c;">HOT DEAL</div>
+                                        <img src="assets/img/fruits.jpg" alt="Fresh Tomatoes" class="card-img-top" style="height: 200px; object-fit: cover;">
+                                    </div>
+                                    <div class="card-body">
+                                        <h4 class="card-title">
+                                            <a href="detail-product.html">Fresh Vine Tomatoes</a>
+                                            <span class="quality-badge">Premium</span>
+                                        </h4>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="quantity-badge">500 kg</span>
+                                            <span class="bidder-count"><i class="fa fa-users"></i> 8 bidders</span>
+                                        </div>
+                                        <div class="bid-info">
+                                            <div class="current-bid">$1.85/kg</div>
+                                            <div class="starting-bid">Starting: $1.50/kg</div>
+                                            <div class="countdown-timer">01:15:30</div>
+                                        </div>
+                                        <div class="bid-history mb-3">
+                                            <small class="text-muted">Recent bids:</small>
+                                            <div class="bid-item">
+                                                <strong>Market Inc:</strong> $1.85/kg (10 min ago)
+                                            </div>
+                                            <div class="bid-item my-bid">
+                                                <strong>You:</strong> $1.80/kg (15 min ago)
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-block bid-btn mt-2" onclick="showBidModal('tomatoes')">
+                                            <i class="fa fa-gavel"></i> Rebid Now
+                                        </button>
+                                        <small class="text-muted d-block text-center mt-2">
+                                            You've been outbid! Current: $1.85/kg
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Auction 3: Just Started -->
+                            <div class="item">
+                                <div class="card card-product auction-card">
+                                    <div class="card-badge position-relative">
+                                        <div class="auction-badge" style="background: #27ae60;">NEW</div>
+                                        <img src="assets/img/meats.jpg" alt="Organic Potatoes" class="card-img-top" style="height: 200px; object-fit: cover;">
+                                    </div>
+                                    <div class="card-body">
+                                        <h4 class="card-title">
+                                            <a href="detail-product.html">Organic Potatoes</a>
+                                            <span class="quality-badge" style="background: #3498db;">Washed</span>
+                                        </h4>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="quantity-badge">2,000 kg</span>
+                                            <span class="bidder-count"><i class="fa fa-users"></i> 3 bidders</span>
+                                        </div>
+                                        <div class="bid-info">
+                                            <div class="current-bid">$1.20/kg</div>
+                                            <div class="starting-bid">Starting: $1.00/kg</div>
+                                            <div class="countdown-timer">23:45:15</div>
+                                        </div>
+                                        <div class="bid-history mb-3">
+                                            <small class="text-muted">No bids yet - be the first!</small>
+                                        </div>
+                                        <button class="btn btn-block bid-btn mt-2" onclick="showBidModal('potatoes')">
+                                            <i class="fa fa-gavel"></i> Place First Bid
+                                        </button>
+                                        <small class="text-muted d-block text-center mt-2">
+                                            Starting bid: $1.20/kg | Min increment: $0.05
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vegetables Auctions -->
+        <section id="vegetables-auctions" class="bg-light py-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h2 class="title">Vegetables Auctions <span class="section-badge">Fresh Harvest</span></h2>
+                        <div class="product-carousel owl-carousel">
+                            <!-- Vegetable Auction 1 -->
+                            <div class="item">
+                                <div class="card card-product auction-card">
+                                    <div class="card-badge position-relative">
+                                        <div class="auction-badge">LIVE</div>
+                                        <img src="assets/img/vegetables.jpg" alt="Fresh Bell Peppers" class="card-img-top" style="height: 200px; object-fit: cover;">
+                                    </div>
+                                    <div class="card-body">
+                                        <h4 class="card-title">
+                                            <a href="detail-product.html">Fresh Bell Peppers</a>
+                                        </h4>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="quantity-badge">800 kg</span>
+                                            <span class="bidder-count"><i class="fa fa-users"></i> 6 bidders</span>
+                                        </div>
+                                        <div class="bid-info">
+                                            <div class="current-bid">$2.10/kg</div>
+                                            <div class="countdown-timer">12:30:45</div>
+                                        </div>
+                                        <button class="btn btn-block bid-btn" onclick="showBidModal('peppers')">
+                                            <i class="fa fa-gavel"></i> Place Bid
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Vegetable Auction 2 -->
+                            <div class="item">
+                                <div class="card card-product auction-card">
+                                    <div class="card-badge position-relative">
+                                        <div class="auction-badge">LIVE</div>
+                                        <img src="assets/img/frozen.jpg" alt="Organic Onions" class="card-img-top" style="height: 200px; object-fit: cover;">
+                                    </div>
+                                    <div class="card-body">
+                                        <h4 class="card-title">
+                                            <a href="detail-product.html">Organic Red Onions</a>
+                                        </h4>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="quantity-badge">1,200 kg</span>
+                                            <span class="bidder-count"><i class="fa fa-users"></i> 4 bidders</span>
+                                        </div>
+                                        <div class="bid-info">
+                                            <div class="current-bid">$1.45/kg</div>
+                                            <div class="countdown-timer">18:15:20</div>
+                                        </div>
+                                        <button class="btn btn-block bid-btn" onclick="showBidModal('onions')">
+                                            <i class="fa fa-gavel"></i> Place Bid
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Retail Promotion Banner -->
+        <div class="container mt-4">
+            <div class="alert alert-info text-center">
+                <h6><i class="fa fa-shopping-cart"></i> Need Small Quantities?</h6>
+                <p class="mb-2">For retail purchases (up to 50kg), visit our retail shop for immediate purchase</p>
+                <a href="shop.html" class="btn btn-info btn-sm">
+                    <i class="fa fa-arrow-right"></i> Go to Retail Shop
+                </a>
+            </div>
+        </div>
+
+        <!-- How Auctions Work -->
+        <section id="how-it-works" class="bg-dark text-white py-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12 text-center mb-5">
+                        <h2>How Our Auctions Work</h2>
+                        <p class="lead">Simple, transparent, and competitive bidding process</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <div class="mb-3">
+                            <i class="fa fa-user-check fa-3x text-warning"></i>
+                        </div>
+                        <h5>1. Register & Verify</h5>
+                        <p>Create your account and complete verification</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="mb-3">
+                            <i class="fa fa-search fa-3x text-warning"></i>
+                        </div>
+                        <h5>2. Browse Auctions</h5>
+                        <p>Find products that match your requirements</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="mb-3">
+                            <i class="fa fa-gavel fa-3x text-warning"></i>
+                        </div>
+                        <h5>3. Place Bids</h5>
+                        <p>Bid competitively on available lots</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="mb-3">
+                            <i class="fa fa-truck fa-3x text-warning"></i>
+                        </div>
+                        <h5>4. Win & Ship</h5>
+                        <p>Win auctions and arrange logistics</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bid Modal -->
+    <div class="modal fade" id="bidModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Place Your Bid</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="bidModalContent">
+                        <!-- Content will be loaded by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <h5>About Freshcery Auctions</h5>
+                    <p>Connecting importers directly with Egyptian growers through transparent agricultural auctions.</p>
+                </div>
+                <div class="col-md-3">
+                    <h5>Quick Links</h5>
+                    <ul>
+                        <li><a href="auction.html">Live Auctions</a></li>
+                        <li><a href="importer.html">Importer Portal</a></li>
+                        <li><a href="supplier.html">Supplier Portal</a></li>
+                        <li><a href="register.html">Registration</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Contact</h5>
+                    <ul>
+                        <li><a href="tel:+20123456789"><i class="fa fa-phone"></i> +20 123 456 789</a></li>
+                        <li><a href="mailto:auctions@freshcery.com"><i class="fa fa-envelope"></i> auctions@freshcery.com</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Follow Us</h5>
+                    <ul class="social">
+                        <li><a href="#"><i class="fab fa-facebook-f"></i></a></li>
+                        <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                        <li><a href="#"><i class="fab fa-linkedin"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <p class="copyright">&copy; 2024 Freshcery | Agricultural Auctions. All rights reserved.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script type="text/javascript" src="assets/js/jquery.js"></script>
+    <script type="text/javascript" src="assets/js/jquery-migrate.js"></script>
+    <script type="text/javascript" src="assets/packages/bootstrap/libraries/popper.js"></script>
+    <script type="text/javascript" src="assets/packages/bootstrap/bootstrap.js"></script>
+    <script type="text/javascript" src="assets/packages/o2system-ui/o2system-ui.js"></script>
+    <script type="text/javascript" src="assets/packages/owl-carousel/owl-carousel.js"></script>
+    <script type="text/javascript" src="assets/packages/cloudzoom/cloudzoom.js"></script>
+    <script type="text/javascript" src="assets/packages/thumbelina/thumbelina.js"></script>
+    <script type="text/javascript" src="assets/packages/bootstrap-touchspin/bootstrap-touchspin.js"></script>
+    <script type="text/javascript" src="assets/js/theme.js"></script>
+
+    <script>
+        function showBidModal(product) {
+            // Check if user is logged in as importer
+            const importerLoggedIn = localStorage.getItem('importerLoggedIn');
+            const userRole = localStorage.getItem('userRole');
+            
+            if (!importerLoggedIn || userRole !== 'importer') {
+                window.location.href = 'login.html?redirect=auctions';
+                return;
+            }
+
+            $('#bidModalContent').html(`
+                <div class="text-center">
+                    <h4>Premium Organic Carrots</h4>
+                    <p class="text-muted">1000 kg available</p>
+                    <div class="current-bid mb-3">Current Bid: $2.75/kg</div>
+                    
+                    <div class="form-group">
+                        <label>Your Bid ($/kg)</label>
+                        <input type="number" class="form-control" id="bidAmount" value="2.80" step="0.05" min="2.80">
+                        <small class="form-text text-muted">Minimum bid: $2.80/kg</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Maximum Bid ($/kg)</label>
+                        <input type="number" class="form-control" id="maxBid" value="3.00" step="0.05" min="2.80">
+                        <small class="form-text text-muted">Auto-bid up to this amount</small>
+                    </div>
+                    
+                    <div class="form-group form-check">
+                        <input type="checkbox" class="form-check-input" id="autoBidCheck">
+                        <label class="form-check-label" for="autoBidCheck">Enable auto-bidding</label>
+                    </div>
+                    
+                    <button class="btn btn-warning btn-block" onclick="placeBid()">
+                        <i class="fa fa-gavel"></i> Place Bid
+                    </button>
+                </div>
+            `);
+            
+            $('#bidModal').modal('show');
+        }
+
+        function placeBid() {
+            const bidAmount = $('#bidAmount').val();
+            const maxBid = $('#maxBid').val();
+            const autoBid = $('#autoBidCheck').is(':checked');
+            
+            if (autoBid) {
+                alert(`Auto-bid strategy set! Will bid up to $${maxBid}/kg. Current bid: $${bidAmount}/kg`);
+            } else {
+                alert(`Bid placed successfully at $${bidAmount}/kg!`);
+            }
+            
+            $('#bidModal').modal('hide');
+        }
+
+        // Initialize auction timers
+        function initializeAuctionTimers() {
+            $('.countdown-timer').each(function() {
+                startCountdown($(this));
+            });
+        }
+
+        function startCountdown($element) {
+            let time = $element.text().split(':');
+            let hours = parseInt(time[0]);
+            let minutes = parseInt(time[1]);
+            let seconds = parseInt(time[2]);
+            
+            const countdown = setInterval(() => {
+                seconds--;
+                if (seconds < 0) {
+                    seconds = 59;
+                    minutes--;
+                    if (minutes < 0) {
+                        minutes = 59;
+                        hours--;
+                        if (hours < 0) {
+                            clearInterval(countdown);
+                            $element.text('ENDED').addClass('text-danger');
+                            $element.closest('.auction-card').find('.bid-btn').prop('disabled', true).text('Auction Ended');
+                            return;
+                        }
+                    }
+                }
+                
+                $element.text(
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+                );
+                
+                if (hours === 0 && minutes < 5) {
+                    $element.addClass('urgent-timer');
+                }
+            }, 1000);
+        }
+
+        // Add authentication check for all bid buttons
+        $(document).ready(function() {
+            $('.bid-btn').click(function() {
+                const importerLoggedIn = localStorage.getItem('importerLoggedIn');
+                const userRole = localStorage.getItem('userRole');
+                
+                if (!importerLoggedIn || userRole !== 'importer') {
+                    window.location.href = 'login.html?redirect=auctions';
+                    return false;
+                }
+            });
+            
+            initializeAuctionTimers();
+            updateLiveAuctionCount();
+            setupBidNotifications();
+        });
+
+        function updateLiveAuctionCount() {
+            const liveCount = $('.auction-badge').length;
+            $('#liveAuctionsCount').text(liveCount);
+            $('#statsLive').text(liveCount);
+        }
+
+        function setupBidNotifications() {
+            setInterval(() => {
+                if (Math.random() > 0.7) {
+                    const auctions = $('.auction-card');
+                    const randomAuction = auctions.eq(Math.floor(Math.random() * auctions.length));
+                    const currentBidElement = randomAuction.find('.current-bid');
+                    const currentBid = parseFloat(currentBidElement.text().replace('$', '').replace('/kg', ''));
+                    const newBid = (currentBid + 0.05).toFixed(2);
+                    
+                    currentBidElement.text(`$${newBid}/kg`);
+                    currentBidElement.addClass('text-danger');
+                    setTimeout(() => currentBidElement.removeClass('text-danger'), 1000);
+                }
+            }, 10000);
+        }
+
+        function applyAuctionFilters() {
+            const categoryFilter = $('#categoryFilter').val();
+            const quantityFilter = $('#quantityFilter').val();
+            const timeFilter = $('#timeFilter').val();
+            
+            alert(`Filters applied:\nCategory: ${categoryFilter || 'All'}\nQuantity: ${quantityFilter || 'Any'}\nTime: ${timeFilter || 'Any'}`);
+            
+            $('.auction-card').fadeOut(300, function() {
+                setTimeout(() => {
+                    $('.auction-card').fadeIn(300);
+                }, 500);
+            });
+        }
+    </script>
+    
+    <script>
+        const username = localStorage.getItem("username");
+
+if(username){
+
+document.getElementById("navbarUser").innerText = username;
+
+}
+</script>
+</body>
+</html>

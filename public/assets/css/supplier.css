@@ -1,0 +1,284 @@
+ 
+        /* Add these styles to your existing CSS */
+.verification-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.verification-step {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border-radius: 5px;
+    background: #f8f9fa;
+}
+
+.verification-step.completed {
+    border-left: 4px solid #27ae60;
+}
+
+.verification-step.pending {
+    border-left: 4px solid #f39c12;
+}
+
+.verification-step i {
+    margin-right: 10px;
+}
+
+.document-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.document-item {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-radius: 5px;
+    background: #f8f9fa;
+}
+
+.document-item.completed {
+    border-left: 3px solid #27ae60;
+}
+
+.document-item.pending {
+    border-left: 3px solid #f39c12;
+}
+
+.document-item.required {
+    border-left: 3px solid #e74c3c;
+}
+
+.verification-badge {
+    padding: 20px;
+}
+
+.badge-level {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #f39c12;
+    margin: 10px 0;
+}
+
+.verification-step-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    padding: 20px;
+}
+
+.verification-step-card.completed {
+    border-left: 4px solid #27ae60;
+}
+
+.verification-step-card.active {
+    border-left: 4px solid #3498db;
+    background: #f8f9fa;
+}
+
+.step-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    background: #3498db;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 15px;
+}
+
+.verification-step-card.completed .step-number {
+    background: #27ae60;
+}
+
+.step-title {
+    flex: 1;
+}
+
+.step-content {
+    padding-top: 15px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.verification-score {
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.score-value {
+    color: #27ae60;
+}
+        .supplier-sidebar {
+            background: #27ae60;
+            min-height: 100vh;
+            padding: 0;
+        }
+        .supplier-sidebar .nav-link {
+            color: #fff;
+            padding: 15px 20px;
+            border-bottom: 1px solid #2ecc71;
+        }
+        .supplier-sidebar .nav-link:hover, .supplier-sidebar .nav-link.active {
+            background: #219653;
+            color: #fff;
+        }
+        .supplier-sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        .supplier-content {
+            padding: 20px;
+            background: #ecf0f1;
+            min-height: 100vh;
+        }
+        .dashboard-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .auction-lot {
+            border: 2px solid #e67e22;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #fffaf0;
+        }
+        .bid-status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-live { background: #e74c3c; color: white; }
+        .status-pending { background: #f39c12; color: white; }
+        .status-closed { background: #7f8c8d; color: white; }
+        .status-won { background: #27ae60; color: white; }
+        .countdown-timer {
+            font-family: monospace;
+            font-size: 18px;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .section-content {
+            display: none;
+        }
+        .section-content.active {
+            display: block;
+        }
+        /* Product Cards */
+.product-card {
+    position: relative;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #e0e0e0;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.product-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    z-index: 2;
+}
+
+.product-badge.best-seller {
+    background: #e74c3c;
+    color: white;
+}
+
+.product-badge.new {
+    background: #3498db;
+    color: white;
+}
+
+.product-badge.premium {
+    background: #f39c12;
+    color: white;
+}
+
+.product-badge.seasonal {
+    background: #27ae60;
+    color: white;
+}
+
+.product-image {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.product-title {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.product-supplier {
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.product-certifications {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.product-certifications .badge {
+    font-size: 10px;
+    padding: 4px 6px;
+}
+
+.product-description {
+    line-height: 1.4;
+    margin-bottom: 15px;
+}
+
+.product-specs {
+    background: #f8f9fa;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+.product-rating {
+    font-size: 14px;
+}
+
+.price-range {
+    text-align: center;
+    padding: 10px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 6px;
+}
+
+.product-actions .btn-group {
+    gap: 2px;
+}
+
+.product-actions .btn {
+    flex: 1;
+}
+    
