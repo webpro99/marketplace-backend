@@ -111,108 +111,62 @@
 </head>
 <body>
     <div class="page-header">
-        <nav class="navbar fixed-top navbar-expand-md navbar-dark bg-transparent" id="page-navigation">
-            <div class="container">
-                <a href="index.html" class="navbar-brand">
-                    <img src="assets/img/logo/logo.png" alt="Tradcod">
-                </a>
+      <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom">
+  <div class="container">
+    <a href="index.html" class="navbar-brand"><img src="assets/img/logo/logo.png" alt="Freshcery" style="height:36px"></a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarcollapse">
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarcollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+    <div class="collapse navbar-collapse" id="navbarcollapse">
+      <ul class="navbar-nav ml-auto align-items-center">
+        <li class="nav-item mr-3"><a href="shop.html" class="nav-link active">Product Marketplace</a></li>
+        <li class="nav-item mr-3"><a href="auction.html" class="nav-link">B2B Auctions</a></li>
 
-                <div class="collapse navbar-collapse" id="navbarcollapse">
-                    <ul class="navbar-nav ml-auto">
-                        <li class="nav-item">
-                            <a href="shop.html" class="nav-link">Marketplace</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="auction.html" class="nav-link">Auctions</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="how-it-works.html" class="nav-link">How It Works</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="about.html" class="nav-link">About Us</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="faq.html" class="nav-link">FAQ</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="register.html" class="nav-link">Register</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="login.html" class="nav-link">Login</a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <div class="avatar-header"><img src="assets/img/logo/avatar.jpg"></div> bahy
-                            </a>
-                            <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                                <a class="dropdown-item" href="transaction.html">Transactions History</a>
-                                <a class="dropdown-item" href="setting.html">Settings</a>
-                            </div>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a href="javascript:void(0)" class="nav-link dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <i class="fa fa-shopping-basket"></i> <span class="badge badge-primary">3</span>
-                            </a>
-                            <div class="dropdown-menu shopping-cart">
-                                <ul>
-                                    <li>
-                                        <div class="drop-title">Your Cart</div>
-                                    </li>
-                                    <li>
-                                        <div class="shopping-cart-list">
-                                            <div class="media">
-                                                <img class="d-flex mr-3" src="assets/img/products/frozen-pumpkin.jpg" width="60">
-                                                <div class="media-body">
-                                                    <h5><a href="javascript:void(0)">Frozen Pumpkin Grade A</a></h5>
-                                                    <p class="price">
-                                                        <span>€960.00/Ton</span>
-                                                    </p>
-                                                    <p class="text-muted">Qty: 24 Tons</p>
-                                                </div>
-                                            </div>
-                                            <div class="media">
-                                                <img class="d-flex mr-3" src="assets/img/products/frozen-strawberries-a.jpg" width="60">
-                                                <div class="media-body">
-                                                    <h5><a href="javascript:void(0)">Frozen Strawberries Grade A</a></h5>
-                                                    <p class="price">
-                                                        <span>€900.00/Ton</span>
-                                                    </p>
-                                                    <p class="text-muted">Qty: 24 Tons</p>
-                                                </div>
-                                            </div>
-                                            <div class="media">
-                                                <img class="d-flex mr-3" src="assets/img/products/frozen-strawberries-b.jpg" width="60">
-                                                <div class="media-body">
-                                                    <h5><a href="javascript:void(0)">Frozen Strawberries Grade B</a></h5>
-                                                    <p class="price">
-                                                        <span>€860.00/Ton</span>
-                                                    </p>
-                                                    <p class="text-muted">Qty: 24 Tons</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                    <li>
-                                        <div class="drop-title d-flex justify-content-between">
-                                            <span>Total:</span>
-                                            <span class="text-primary"><strong>€65,280.00</strong></span>
-                                        </div>
-                                    </li>
-                                    <li class="d-flex justify-content-between pl-3 pr-3 pt-3">
-                                        <a href="cart.html" class="btn btn-default">View Cart</a>
-                                        <a href="checkout.html" class="btn btn-primary">Checkout</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
+        <!-- user dropdown: show/hide importer/supplier according to role; includes Logout -->
+        <li class="nav-item dropdown mr-3">
+          <a class="nav-link dropdown-toggle" href="#" id="userDropdown" data-toggle="dropdown">
+            <img id="navbarAvatar" src="assets/img/logo/avatar.jpg" style="height:28px;border-radius:50%;margin-right:8px">
+            <span id="navbarUser">Guest</span>
+          </a>
+          <div class="dropdown-menu" aria-labelledby="userDropdown">
+            <!-- hidden by default, shown by JS if role matches -->
+            <a class="dropdown-item d-none" id="importerLink" href="importer.html">Importer Portal</a>
+            <a class="dropdown-item d-none" id="supplierLink" href="supplier.html">Supplier Portal</a>
+
+            <!-- profile always available when logged -->
+            <a class="dropdown-item d-none" id="profileLink" href="profile.html">Profile</a>
+            <div class="dropdown-divider d-none" id="dividerAfterProfile"></div>
+
+            <!-- logout visible only when logged -->
+            <a class="dropdown-item d-none text-danger" id="logoutBtn" href="#">Logout</a>
+            <!-- if guest, show login link -->
+            <a class="dropdown-item d-none" id="loginLink" href="login.html">Login</a>
+            <a class="dropdown-item d-none" id="registerLink" href="register.html">Register</a>
+          </div>
+        </li>
+
+        <!-- cart -->
+        <li class="nav-item dropdown">
+          <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" id="cartDropdown">
+            <i class="fa fa-shopping-cart"></i> <span class="badge badge-warning" id="cartCount">0</span>
+          </a>
+          <div class="dropdown-menu shopping-cart p-3" style="min-width:350px;">
+            <div class="drop-title">Your Cart</div>
+            <div id="cartItems" class="mt-2"></div>
+            <div class="drop-title d-flex justify-content-between mt-2">
+              <span>Total:</span><span id="cartTotal">$0.00</span>
             </div>
-        </nav>
+            <div class="d-flex mt-2">
+              <a href="cart.html" class="btn btn-secondary btn-sm flex-fill mr-1">View Cart</a>
+              <a href="checkout.html" class="btn btn-warning btn-sm flex-fill ml-1">Checkout</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
     </div>
     
     <div id="page-content" class="page-content">
@@ -1000,5 +954,8 @@
             }
         });
     </script>
+       <script src="assets/js/cart.js"></script>
+  <script src="assets/js/navbar.js"></script> 
+  <script src="assets/js/checkout.js"></script> 
 </body>
 </html>

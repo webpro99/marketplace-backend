@@ -4,7 +4,7 @@ const API_BASE = "http://72.60.45.156:5000/api";
 
 // ----------------- util -----------------
 function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,"\\'"); }
-function formatMoney(n){ return '€' + (Number(n||0)).toFixed(2); }
+function formatMoney(n){ return '$' + (Number(n||0)).toFixed(2); }
 
 // ----------------- API helper -----------------
 async function apiFetch(path, options = {}) {
@@ -262,7 +262,7 @@ async function loadCart(){
         </tr>
       `;
       const totalEl = document.getElementById("cartTotal");
-      if (totalEl) totalEl.innerText = "€0.00";
+      if (totalEl) totalEl.innerText = "$0.00";
       return;
     }
 
@@ -276,11 +276,11 @@ async function loadCart(){
         <tr data-id="${escapeHtml(String(itemIdForRow))}">
           <td><img src="${escapeHtml(item.image || 'assets/img/vegetables.jpg')}" width="60"></td>
           <td>${escapeHtml(item.title || item.name || 'Product')}</td>
-          <td>€${Number(item.unit_price || item.price || 0).toFixed(2)}</td>
+          <td>$${Number(item.unit_price || item.price || 0).toFixed(2)}</td>
           <td>
             <input type="number" value="${escapeHtml(String(item.quantity || 1))}" min="1" class="form-control qty-input" data-cart-item-id="${escapeHtml(String(itemIdForRow))}">
           </td>
-          <td class="subtotal">€${subtotal.toFixed(2)}</td>
+          <td class="subtotal">$${subtotal.toFixed(2)}</td>
           <td><a href="#" class="remove-item text-danger"><i class="fa fa-times"></i></a></td>
         </tr>
       `;
@@ -289,11 +289,11 @@ async function loadCart(){
 // داخل renderCartDropdown() أو أي دالة تعرض المجموع
 // داخل الدالة loadCart() — بعد ما تحسب المتغير `total`:
 const totalEl = document.getElementById("cartTotal");
-if (totalEl) totalEl.innerText = "€" + total.toFixed(2);
+if (totalEl) totalEl.innerText = "$" + total.toFixed(2);
 
 // ----- أضف السطر التالي لتحديث الـ Order summary في صفحة الكارت -----
 const totalPageEl = document.getElementById("cartTotalPage");
-if (totalPageEl) totalPageEl.innerText = "€" + total.toFixed(2);
+if (totalPageEl) totalPageEl.innerText = "$" + total.toFixed(2);
 
     // update local snapshot and badges
     await loadCartFromServer();
