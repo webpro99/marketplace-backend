@@ -265,8 +265,242 @@ $(document).ready(function() {
   });
 $('#logoutBtn').click(function(e){
   e.preventDefault();
+  localStorage.removeItem('token');
+  window.location.href = 'login.html';
+});
 
-  localStorage.removeItem('token'); // حذف التوكن
-  window.location.href = 'login.html'; // الرجوع لصفحة الدخول
+// Wire analytics nav link
+$('[data-section="analytics"]').click(() => setTimeout(loadSupplierAnalytics, 100));
+// Wire relationships nav link
+$('[data-section="relationships"]').click(() => setTimeout(loadRelationships, 100));
+// Wire messages nav link
+$('[data-section="messages"]').click(() => setTimeout(loadSupplierConversations, 100));
 });
-});
+
+/* ============================================================
+   SUPPLIER ANALYTICS
+============================================================ */
+const _sCharts = {};
+function destroySChart(id){ if(_sCharts[id]){_sCharts[id].destroy();delete _sCharts[id];} }
+
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtCur(n){ return Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+async function loadSupplierAnalytics(){
+  try {
+    const [ov, sales, market] = await Promise.all([
+      apiFetch('/supplier/analytics/overview'),
+      apiFetch('/supplier/analytics/sales'),
+      apiFetch('/supplier/analytics/market')
+    ]);
+    // KPIs
+    document.getElementById('san-revenue').textContent = '$' + fmtCur(ov.totalRevenue);
+    document.getElementById('san-orders').textContent  = ov.totalOrders;
+    document.getElementById('san-bids').textContent    = ov.totalBids;
+    document.getElementById('san-rating').textContent  = ov.avgRating + ' ★';
+
+    // Monthly revenue chart
+    destroySChart('supplierSalesChart');
+    const ctx = document.getElementById('supplierSalesChart');
+    if(ctx){
+      _sCharts['supplierSalesChart'] = new Chart(ctx.getContext('2d'), {
+        type:'bar',
+        data:{
+          labels: sales.monthly.map(r=>r.month),
+          datasets:[
+            {label:'Revenue ($)',data:sales.monthly.map(r=>Number(r.revenue)),backgroundColor:'rgba(46,204,113,0.7)',yAxisID:'y'},
+            {label:'Orders',data:sales.monthly.map(r=>r.order_count),type:'line',borderColor:'#3498db',backgroundColor:'rgba(52,152,219,0.1)',yAxisID:'y1'}
+          ]
+        },
+        options:{responsive:true,scales:{y:{position:'left'},y1:{position:'right',grid:{drawOnChartArea:false}}}}
+      });
+    }
+
+    // Top products
+    const tp = document.getElementById('supplierTopProducts');
+    if(tp){
+      tp.innerHTML = sales.topProducts.map(p=>`
+        <div class="d-flex justify-content-between border-bottom py-1">
+          <span>${escHtml(p.title||'—')}</span>
+          <span class="text-success">$${fmtCur(p.revenue)}</span>
+        </div>`).join('') || '<p class="text-muted">No data</p>';
+    }
+
+    // Recent orders
+    const ro = document.getElementById('supplierRecentOrders');
+    if(ro){
+      ro.innerHTML = sales.recentOrders.map(o=>`
+        <tr>
+          <td>#${o.id}</td>
+          <td>${escHtml(o.product_title||'—')}</td>
+          <td>${escHtml(o.buyer_name||'—')}</td>
+          <td>$${fmtCur(o.amount)}</td>
+          <td><span class="badge badge-${o.status==='delivered'?'success':o.status==='shipped'?'primary':'secondary'}">${escHtml(o.status)}</span></td>
+          <td>${o.created_at?new Date(o.created_at).toLocaleDateString():''}</td>
+        </tr>`).join('') || '<tr><td colspan="6">No orders yet</td></tr>';
+    }
+
+    // Market demand chart
+    destroySChart('marketDemandChart');
+    const ctx2 = document.getElementById('marketDemandChart');
+    if(ctx2 && market.marketDemand.length){
+      _sCharts['marketDemandChart'] = new Chart(ctx2.getContext('2d'), {
+        type:'bar',
+        data:{
+          labels:market.marketDemand.map(r=>r.category),
+          datasets:[{label:'Bid Count',data:market.marketDemand.map(r=>r.bid_count),backgroundColor:'rgba(52,152,219,0.7)'}]
+        },
+        options:{responsive:true,indexAxis:'y'}
+      });
+    }
+
+    // Avg prices chart
+    destroySChart('avgPricesChart');
+    const ctx3 = document.getElementById('avgPricesChart');
+    if(ctx3 && market.avgPrices.length){
+      _sCharts['avgPricesChart'] = new Chart(ctx3.getContext('2d'), {
+        type:'bar',
+        data:{
+          labels:market.avgPrices.map(r=>r.category),
+          datasets:[
+            {label:'Avg Price',data:market.avgPrices.map(r=>Number(r.avg_price)),backgroundColor:'rgba(231,76,60,0.7)'},
+            {label:'Min Price',data:market.avgPrices.map(r=>Number(r.min_price)),backgroundColor:'rgba(46,204,113,0.5)'},
+            {label:'Max Price',data:market.avgPrices.map(r=>Number(r.max_price)),backgroundColor:'rgba(230,126,34,0.5)'}
+          ]
+        },
+        options:{responsive:true}
+      });
+    }
+  } catch(err){ console.error('loadSupplierAnalytics error:', err); }
+}
+
+/* ============================================================
+   SUPPLIER RELATIONSHIP MANAGEMENT
+============================================================ */
+async function loadRelationships(){
+  try {
+    const [importers, ratingsMine] = await Promise.all([
+      apiFetch('/supplier/ratings/importers'),
+      apiFetch('/supplier/ratings/mine')
+    ]);
+
+    // Summary
+    document.getElementById('rel-avg-rating').textContent = Number(ratingsMine.summary.avg_score).toFixed(1) + ' ★';
+    document.getElementById('rel-rating-count').textContent = ratingsMine.summary.total + ' reviews';
+    const stars = document.getElementById('rel-rating-stars');
+    if(stars){
+      const score = Math.round(Number(ratingsMine.summary.avg_score));
+      stars.innerHTML = '★'.repeat(score) + '☆'.repeat(5-score);
+    }
+
+    // Reviews list
+    const rl = document.getElementById('rel-reviews-list');
+    if(rl){
+      rl.innerHTML = ratingsMine.ratings.slice(0,5).map(r=>`
+        <div class="border-bottom py-2">
+          <div class="d-flex justify-content-between">
+            <strong>${escHtml(r.rater_name)}</strong>
+            <span style="color:#f39c12">${'★'.repeat(r.score)}${'☆'.repeat(5-r.score)}</span>
+          </div>
+          <small class="text-muted">${r.review||''}</small>
+        </div>`).join('') || '<p class="text-muted">No reviews yet</p>';
+    }
+
+    // Importer table
+    const tbody = document.getElementById('importersRelTable');
+    if(tbody){
+      tbody.innerHTML = importers.map(im=>`
+        <tr>
+          <td>${escHtml(im.companyName||im.name)}</td>
+          <td>${escHtml(im.countriesOfInterest||'—')}</td>
+          <td>${im.total_orders}</td>
+          <td>$${fmtCur(im.total_spent)}</td>
+          <td>${im.rating_count>0?'★'.repeat(Math.round(im.avg_rating)):'-'}</td>
+          <td>
+            <button class="btn btn-xs btn-outline-warning" onclick="openRateImporterModal(${im.id},'${escHtml(im.companyName||im.name)}')">
+              Rate
+            </button>
+            <button class="btn btn-xs btn-outline-primary" onclick="openChatWith(${im.id},'${escHtml(im.companyName||im.name)}')">
+              Message
+            </button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="6">No business relationships yet</td></tr>';
+    }
+  } catch(err){ console.error('loadRelationships error:', err); }
+}
+
+function openRateImporterModal(importerId, importerName){
+  const score = parseInt(prompt(`Rate importer ${importerName} (1-5 stars):`));
+  if(!score || score<1 || score>5){ alert('Invalid score'); return; }
+  const review = prompt('Leave a short review (optional):') || '';
+  apiFetch('/supplier/ratings', {method:'POST',body:{rated_id:importerId,score,review}})
+    .then(()=>{ alert('Rating submitted!'); loadRelationships(); })
+    .catch(err=>alert('Error: ' + err.message));
+}
+
+/* ============================================================
+   SUPPLIER CHAT / MESSAGES
+============================================================ */
+let _supplierActiveChatId = null;
+let _supplierChatPoll = null;
+
+async function loadSupplierConversations(){
+  try {
+    const convos = await apiFetch('/chat/conversations');
+    const list = document.getElementById('supplierConvoList');
+    if(!list) return;
+    list.innerHTML = convos.map(c=>`
+      <a href="#" class="list-group-item list-group-item-action ${_supplierActiveChatId===c.id?'active':''}"
+         onclick="openSupplierChat(${c.id},'${escHtml(c.businessName||c.name)}');return false;">
+        <div class="d-flex justify-content-between">
+          <strong>${escHtml(c.businessName||c.name)}</strong>
+          ${c.unread_count>0?`<span class="badge badge-danger">${c.unread_count}</span>`:''}
+        </div>
+        <small class="text-truncate d-block">${escHtml(c.last_message||'')}</small>
+      </a>`).join('') || '<p class="p-3 text-muted">No conversations yet</p>';
+  } catch(err){ console.error('loadSupplierConversations error:', err); }
+}
+
+async function openSupplierChat(userId, name){
+  _supplierActiveChatId = userId;
+  const header = document.getElementById('supplierChatHeader');
+  const input  = document.getElementById('supplierChatInput');
+  if(header) header.innerHTML = `<strong>${escHtml(name)}</strong>`;
+  if(input)  input.style.display = '';
+  await fetchSupplierMessages();
+  if(_supplierChatPoll) clearInterval(_supplierChatPoll);
+  _supplierChatPoll = setInterval(fetchSupplierMessages, 4000);
+}
+
+async function fetchSupplierMessages(){
+  if(!_supplierActiveChatId) return;
+  try {
+    const data = await apiFetch('/chat/messages/' + _supplierActiveChatId);
+    const box = document.getElementById('supplierChatMessages');
+    if(!box) return;
+    box.innerHTML = data.messages.map(m=>{
+      const mine = m.sender_id !== _supplierActiveChatId;
+      return `<div style="text-align:${mine?'right':'left'};margin:4px 0;">
+        <span style="display:inline-block;background:${mine?'#2ecc71':'#ecf0f1'};color:${mine?'#fff':'#333'};padding:6px 10px;border-radius:12px;max-width:70%;">${escHtml(m.content)}</span>
+        <div style="font-size:0.7rem;color:#aaa;">${new Date(m.created_at).toLocaleTimeString()}</div>
+      </div>`;
+    }).join('') || '<p class="text-muted text-center">No messages yet</p>';
+    box.scrollTop = box.scrollHeight;
+  } catch(err){ console.error('fetchSupplierMessages error:', err); }
+}
+
+function supplierSendMessage(){
+  const input = document.getElementById('supplierMsgInput');
+  if(!input || !_supplierActiveChatId) return;
+  const content = input.value.trim();
+  if(!content) return;
+  apiFetch('/chat/messages', {method:'POST',body:{receiver_id:_supplierActiveChatId,content}})
+    .then(()=>{ input.value=''; fetchSupplierMessages(); })
+    .catch(err=>alert('Send failed: ' + err.message));
+}
+
+function openChatWith(userId, name){
+  // Navigate to messages section and open chat
+  $('[data-section="messages"]').click();
+  setTimeout(()=>openSupplierChat(userId, name), 200);
+}

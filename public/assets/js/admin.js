@@ -1006,4 +1006,210 @@ console.error(err);
 
 });
 
+/* ============================================================
+   ANALYTICS DASHBOARD
+============================================================ */
+const ANALYTICS_BASE = "http://72.60.45.156:5000/api/admin/analytics";
+let _charts = {};
+
+function destroyChart(id) {
+  if (_charts[id]) { _charts[id].destroy(); delete _charts[id]; }
+}
+
+async function loadAnalytics() {
+  try {
+    const [ovRes, salesRes, usersRes, catRes, aucRes] = await Promise.all([
+      apiFetch(ANALYTICS_BASE + "/overview", {}),
+      apiFetch(ANALYTICS_BASE + "/sales", {}),
+      apiFetch(ANALYTICS_BASE + "/users", {}),
+      apiFetch(ANALYTICS_BASE + "/categories", {}),
+      apiFetch(ANALYTICS_BASE + "/auctions", {})
+    ]);
+
+    if (ovRes.ok) renderAnalyticsOverview(await ovRes.json());
+    if (salesRes.ok) renderSalesCharts(await salesRes.json());
+    if (usersRes.ok) renderUserCharts(await usersRes.json());
+    if (catRes.ok) renderCategoryCharts(await catRes.json());
+    if (aucRes.ok) renderAuctionCharts(await aucRes.json());
+  } catch (err) {
+    console.error("loadAnalytics error:", err);
+  }
+}
+
+function renderAnalyticsOverview(d) {
+  setText("an-revenue",      "$" + formatCurrency(d.totalRevenue));
+  setText("an-orders",       d.totalOrders);
+  setText("an-users",        d.totalUsers);
+  setText("an-auctions",     d.liveAuctions);
+  setText("an-suppliers",    d.totalSuppliers);
+  setText("an-importers",    d.totalImporters);
+  setText("an-pending-orders", d.pendingOrders);
+  setText("an-products",     d.activeProducts);
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function renderSalesCharts(d) {
+  const labels = d.monthly.map(r => r.month);
+  const revenues = d.monthly.map(r => Number(r.revenue));
+  const counts = d.monthly.map(r => r.order_count);
+
+  destroyChart("salesChart");
+  const ctx = document.getElementById("salesChart");
+  if (!ctx) return;
+  _charts["salesChart"] = new Chart(ctx.getContext("2d"), {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [
+        { label: "Revenue ($)", data: revenues, backgroundColor: "rgba(46,204,113,0.7)", yAxisID: "y" },
+        { label: "Orders", data: counts, type: "line", borderColor: "#3498db", backgroundColor: "rgba(52,152,219,0.1)", yAxisID: "y1" }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y:  { type: "linear", position: "left",  title: { display: true, text: "Revenue ($)" } },
+        y1: { type: "linear", position: "right", title: { display: true, text: "Orders" }, grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+
+  // Order status doughnut
+  destroyChart("orderStatusChart");
+  const ctx2 = document.getElementById("orderStatusChart");
+  if (ctx2 && d.statusBreakdown.length) {
+    _charts["orderStatusChart"] = new Chart(ctx2.getContext("2d"), {
+      type: "doughnut",
+      data: {
+        labels: d.statusBreakdown.map(r => r.status),
+        datasets: [{ data: d.statusBreakdown.map(r => r.cnt), backgroundColor: ["#2ecc71","#3498db","#e67e22","#e74c3c","#95a5a6"] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+  }
+
+  // Top products table
+  const tbody = document.getElementById("topProductsBody");
+  if (tbody) {
+    tbody.innerHTML = d.topProducts.map((p, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${escapeHtml(p.title || "—")}</td>
+        <td>${p.order_count}</td>
+        <td>$${formatCurrency(p.revenue)}</td>
+      </tr>`).join("");
+  }
+}
+
+function renderUserCharts(d) {
+  // Group months by supplier/importer
+  const months = [...new Set(d.growth.map(r => r.month))].sort();
+  const supplierData = months.map(m => {
+    const row = d.growth.find(r => r.month === m && r.role === "supplier");
+    return row ? row.cnt : 0;
+  });
+  const importerData = months.map(m => {
+    const row = d.growth.find(r => r.month === m && r.role === "importer");
+    return row ? row.cnt : 0;
+  });
+
+  destroyChart("userGrowthChart");
+  const ctx = document.getElementById("userGrowthChart");
+  if (ctx) {
+    _charts["userGrowthChart"] = new Chart(ctx.getContext("2d"), {
+      type: "line",
+      data: {
+        labels: months,
+        datasets: [
+          { label: "Suppliers", data: supplierData, borderColor: "#e74c3c", backgroundColor: "rgba(231,76,60,0.1)", tension: 0.4 },
+          { label: "Importers", data: importerData, borderColor: "#8e44ad", backgroundColor: "rgba(142,68,173,0.1)", tension: 0.4 }
+        ]
+      },
+      options: { responsive: true }
+    });
+  }
+
+  destroyChart("roleDistChart");
+  const ctx2 = document.getElementById("roleDistChart");
+  if (ctx2 && d.roleDistribution.length) {
+    _charts["roleDistChart"] = new Chart(ctx2.getContext("2d"), {
+      type: "pie",
+      data: {
+        labels: d.roleDistribution.map(r => r.role),
+        datasets: [{ data: d.roleDistribution.map(r => r.cnt), backgroundColor: ["#e74c3c","#8e44ad","#3498db","#2ecc71"] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+  }
+}
+
+function renderCategoryCharts(d) {
+  destroyChart("categoryRevenueChart");
+  const ctx = document.getElementById("categoryRevenueChart");
+  if (ctx && d.revenueByCategory.length) {
+    _charts["categoryRevenueChart"] = new Chart(ctx.getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: d.revenueByCategory.map(r => r.category),
+        datasets: [{ label: "Revenue ($)", data: d.revenueByCategory.map(r => Number(r.revenue)), backgroundColor: "rgba(52,152,219,0.7)" }]
+      },
+      options: { responsive: true, indexAxis: "y" }
+    });
+  }
+
+  destroyChart("categoryProductsChart");
+  const ctx2 = document.getElementById("categoryProductsChart");
+  if (ctx2 && d.productsByCategory.length) {
+    _charts["categoryProductsChart"] = new Chart(ctx2.getContext("2d"), {
+      type: "doughnut",
+      data: {
+        labels: d.productsByCategory.map(r => r.category),
+        datasets: [{ data: d.productsByCategory.map(r => r.product_count), backgroundColor: ["#2ecc71","#3498db","#e67e22","#e74c3c","#9b59b6","#1abc9c","#f1c40f"] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+  }
+}
+
+function renderAuctionCharts(d) {
+  destroyChart("auctionStatusChart");
+  const ctx = document.getElementById("auctionStatusChart");
+  if (ctx && d.statusBreakdown.length) {
+    _charts["auctionStatusChart"] = new Chart(ctx.getContext("2d"), {
+      type: "doughnut",
+      data: {
+        labels: d.statusBreakdown.map(r => r.status),
+        datasets: [{ data: d.statusBreakdown.map(r => r.cnt), backgroundColor: ["#2ecc71","#e67e22","#e74c3c","#95a5a6"] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+  }
+
+  const tbody = document.getElementById("topAuctionsBody");
+  if (tbody) {
+    tbody.innerHTML = d.topAuctions.map(a => `
+      <tr>
+        <td>${escapeHtml(a.title || "—")}</td>
+        <td>${a.bid_count}</td>
+        <td>$${formatCurrency(a.current_price)}</td>
+        <td><span class="badge badge-${a.status === 'live' ? 'success' : 'secondary'}">${escapeHtml(a.status)}</span></td>
+      </tr>`).join("");
+  }
+}
+
+// Load analytics when the analytics nav link is clicked
+document.addEventListener("DOMContentLoaded", () => {
+  const analyticsLink = document.querySelector('[data-section="analytics"]');
+  if (analyticsLink) {
+    analyticsLink.addEventListener("click", () => {
+      // small delay so section becomes visible before Chart.js renders
+      setTimeout(loadAnalytics, 100);
+    });
+  }
+});;
+
 }

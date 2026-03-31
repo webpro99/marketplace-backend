@@ -37,6 +37,8 @@
                     <a class="nav-link" href="#" data-section="quote-requests"><i class="fa fa-file-contract"></i> Quote Requests</a>
                     <a class="nav-link" href="#" data-section="watchlist"><i class="fa fa-eye"></i> Watchlist</a>
                     <a class="nav-link" href="#" data-section="order-tracking"><i class="fa fa-map-marker"></i> Order Tracking</a>
+                    <a class="nav-link" href="#" data-section="supplier-network"><i class="fa fa-building"></i> Supplier Network</a>
+                    <a class="nav-link" href="#" data-section="importer-chat"><i class="fa fa-comments"></i> Chat</a>
                     <a class="nav-link" href="#" data-section="invoices"><i class="fa fa-file-invoice"></i> Invoices</a>
                     <a class="nav-link" href="#" data-section="profile"><i class="fa fa-user"></i> Profile & Verification</a>
                     <a class="nav-link" href="/auction.html"><i class="fa fa-arrow-left"></i> Back to Public Auctions</a>
@@ -96,12 +98,60 @@
                     <div class="row" id="watchlistGrid"></div>
                 </div>
 
-                <!-- Order Tracking Section -->
+                <!-- Order Tracking Section (Enhanced) -->
                 <div id="order-tracking" class="section-content">
                     <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h3>Order Tracking</h3>
+                        <h3><i class="fa fa-map-marker"></i> Order Tracking & Quality Assurance</h3>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="loadEnhancedTracking()">
+                          <i class="fa fa-refresh"></i> Refresh
+                        </button>
                     </div>
-                    <div class="dashboard-card" id="orderTrackingList"></div>
+                    <div id="enhancedTrackingList"></div>
+                </div>
+
+                <!-- Supplier Network Section -->
+                <div id="supplier-network" class="section-content">
+                  <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3><i class="fa fa-building"></i> Supplier Network</h3>
+                    <div class="d-flex">
+                      <input id="supplierSearchInput" type="text" class="form-control form-control-sm mr-2" placeholder="Search suppliers…">
+                      <select id="supplierCategoryFilter" class="form-control form-control-sm mr-2" style="width:160px;">
+                        <option value="">All Categories</option>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="grains">Grains</option>
+                      </select>
+                      <button class="btn btn-primary btn-sm" onclick="loadSupplierNetwork()"><i class="fa fa-search"></i></button>
+                    </div>
+                  </div>
+                  <div class="row" id="supplierNetworkGrid"></div>
+                </div>
+
+                <!-- Chat Section -->
+                <div id="importer-chat" class="section-content">
+                  <h3 class="mb-4"><i class="fa fa-comments"></i> Chat with Suppliers</h3>
+                  <div class="row">
+                    <div class="col-md-4">
+                      <div class="dashboard-card" style="min-height:500px;">
+                        <h6>Conversations</h6>
+                        <div id="importerConvoList" class="list-group list-group-flush"></div>
+                      </div>
+                    </div>
+                    <div class="col-md-8">
+                      <div class="dashboard-card" style="min-height:500px;display:flex;flex-direction:column;">
+                        <div id="importerChatHeader" style="border-bottom:1px solid #eee;padding-bottom:8px;margin-bottom:10px;">
+                          <span class="text-muted">Select a conversation to start chatting</span>
+                        </div>
+                        <div id="importerChatMessages" style="flex:1;overflow-y:auto;max-height:380px;padding:8px;"></div>
+                        <div class="input-group mt-2" id="importerChatInput" style="display:none;">
+                          <input type="text" id="importerMsgInput" class="form-control" placeholder="Type a message…">
+                          <div class="input-group-append">
+                            <button class="btn btn-success" onclick="importerSendMessage()"><i class="fa fa-paper-plane"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Invoices Section -->
@@ -225,6 +275,7 @@
     <script type="text/javascript" src="assets/js/jquery-migrate.js"></script>
     <script type="text/javascript" src="assets/packages/bootstrap/libraries/popper.js"></script>
     <script type="text/javascript" src="assets/packages/bootstrap/bootstrap.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script type="text/javascript" src="assets/js/importer.js"></script>
 
 </body>

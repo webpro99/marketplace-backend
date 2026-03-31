@@ -776,7 +776,9 @@ $(document).ready(function() {
     else if (section === 'won-auctions') loadWonAuctions();
     else if (section === 'quote-requests') loadQuoteRequests();
     else if (section === 'watchlist') loadWatchlist();
-    else if (section === 'order-tracking') loadOrderTracking();
+    else if (section === 'order-tracking') loadEnhancedTracking();
+    else if (section === 'supplier-network') loadSupplierNetwork();
+    else if (section === 'importer-chat') loadImporterConversations();
     else if (section === 'invoices') loadInvoices();
     else if (section === 'profile') loadProfile();
     else if (section === 'dashboard') loadDashboard();
@@ -872,3 +874,240 @@ window.saveProfile = async () => {
   }
 
 };
+
+/* ============================================================
+   ENHANCED ORDER TRACKING
+============================================================ */
+function statusLabel(s){
+  const map = {order_placed:'Order Placed',processing:'Processing',shipped:'Shipped',delivered:'Delivered',cancelled:'Cancelled',quality_flag:'Quality Flag'};
+  return map[s] || s;
+}
+function statusColor(s){
+  const map = {order_placed:'#3498db',processing:'#e67e22',shipped:'#9b59b6',delivered:'#2ecc71',cancelled:'#e74c3c',quality_flag:'#e74c3c'};
+  return map[s] || '#95a5a6';
+}
+function progressColor(p){ return p===100?'#2ecc71':p>=70?'#9b59b6':p>=40?'#e67e22':'#3498db'; }
+
+async function loadEnhancedTracking(){
+  const container = document.getElementById('enhancedTrackingList');
+  if(!container) return;
+  container.innerHTML = '<p class="text-center"><i class="fa fa-spinner fa-spin"></i> Loading…</p>';
+  try {
+    const orders = await apiFetch('/importer/tracking');
+    if(!orders.length){
+      container.innerHTML = '<div class="dashboard-card text-center py-4"><p class="text-muted">No orders found</p></div>';
+      return;
+    }
+    container.innerHTML = orders.map(o => `
+      <div class="dashboard-card mb-3">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <h6>#ORD-${o.id} — ${escHtml(o.product_title||'—')}</h6>
+            <small class="text-muted">Supplier: ${escHtml(o.businessName||o.seller_name||'—')} &nbsp;|&nbsp; Qty: ${o.quantity} &nbsp;|&nbsp; $${fmtCur(o.amount)}</small>
+          </div>
+          <div class="text-right">
+            <span class="badge" style="background:${statusColor(o.status)};color:#fff;padding:5px 10px;">${statusLabel(o.status)}</span>
+            <br><small class="text-muted">${o.created_at?new Date(o.created_at).toLocaleDateString():''}</small>
+          </div>
+        </div>
+        <!-- Progress bar -->
+        <div class="progress mb-3" style="height:8px;">
+          <div class="progress-bar" style="width:${o.progress}%;background:${progressColor(o.progress)};"></div>
+        </div>
+        <!-- Tracking Timeline -->
+        <div class="mt-2">
+          ${(o.tracking_events||[]).map(ev=>`
+            <div class="d-flex align-items-start mb-2">
+              <div style="width:12px;height:12px;border-radius:50%;background:${statusColor(ev.status)};flex-shrink:0;margin-top:3px;"></div>
+              <div class="ml-2">
+                <strong style="font-size:0.85rem;">${statusLabel(ev.status)}</strong>
+                <span class="text-muted ml-2" style="font-size:0.78rem;">${ev.created_at?new Date(ev.created_at).toLocaleString():''}</span>
+                ${ev.location?`<span class="ml-2 text-info" style="font-size:0.78rem;"><i class="fa fa-map-marker"></i> ${escHtml(ev.location)}</span>`:''}
+                <div style="font-size:0.82rem;color:#555;">${escHtml(ev.description||'')}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+        <!-- Actions -->
+        <div class="mt-2">
+          ${o.status==='delivered'?`<button class="btn btn-sm btn-outline-warning" onclick="rateSupplierFromOrder(${o.seller_id},${o.id},'${escHtml(o.seller_name||'')}')">★ Rate Supplier</button> `:''}
+          <button class="btn btn-sm btn-outline-danger" onclick="flagQualityIssue(${o.id})">⚑ Flag Quality Issue</button>
+          <button class="btn btn-sm btn-outline-primary" onclick="chatWithSupplier(${o.seller_id},'${escHtml(o.seller_name||'')}')"><i class="fa fa-comment"></i> Chat</button>
+        </div>
+      </div>`).join('');
+  } catch(err){
+    container.innerHTML = '<div class="alert alert-danger">Failed to load tracking data</div>';
+    console.error('loadEnhancedTracking error:', err);
+  }
+}
+
+function flagQualityIssue(orderId){
+  const desc = prompt('Describe the quality issue:');
+  if(!desc) return;
+  apiFetch('/importer/tracking/' + orderId + '/quality-flag', {method:'POST',body:JSON.stringify({description:desc}),headers:{'Content-Type':'application/json'}})
+    .then(()=>{ alert('Quality flag submitted!'); loadEnhancedTracking(); })
+    .catch(err=>alert('Error: ' + err.message));
+}
+
+function rateSupplierFromOrder(supplierId, orderId, supplierName){
+  const score = parseInt(prompt(`Rate supplier ${supplierName} (1-5 stars):`));
+  if(!score || score<1 || score>5){ alert('Invalid score'); return; }
+  const review = prompt('Leave a short review (optional):') || '';
+  apiFetch('/importer/suppliers/rate', {method:'POST',body:JSON.stringify({rated_id:supplierId,order_id:orderId,score,review}),headers:{'Content-Type':'application/json'}})
+    .then(()=>alert('Rating submitted!'))
+    .catch(err=>alert('Error: ' + err.message));
+}
+
+/* ============================================================
+   SUPPLIER NETWORK
+============================================================ */
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtCur(n){ return Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+async function loadSupplierNetwork(){
+  const grid = document.getElementById('supplierNetworkGrid');
+  if(!grid) return;
+  grid.innerHTML = '<p class="text-center col-12"><i class="fa fa-spinner fa-spin"></i> Loading…</p>';
+  const search   = (document.getElementById('supplierSearchInput')||{}).value || '';
+  const category = (document.getElementById('supplierCategoryFilter')||{}).value || '';
+  let url = '/importer/suppliers';
+  const params = [];
+  if(search)   params.push('search='   + encodeURIComponent(search));
+  if(category) params.push('category=' + encodeURIComponent(category));
+  if(params.length) url += '?' + params.join('&');
+  try {
+    const suppliers = await apiFetch(url);
+    if(!suppliers.length){
+      grid.innerHTML = '<div class="col-12 text-center py-4"><p class="text-muted">No suppliers found</p></div>';
+      return;
+    }
+    grid.innerHTML = suppliers.map(s => {
+      const stars = Math.round(Number(s.avg_rating));
+      const starsHtml = '<span style="color:#f39c12">' + '★'.repeat(stars) + '☆'.repeat(5-stars) + '</span>';
+      return `<div class="col-md-4 mb-3">
+        <div class="dashboard-card h-100">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="mb-0">${escHtml(s.businessName||s.name)}</h6>
+              <small class="text-muted">${escHtml(s.productCategory||'General')}</small>
+            </div>
+            <span class="badge badge-success">Verified</span>
+          </div>
+          <div class="my-2">
+            ${starsHtml}
+            <small class="text-muted">(${s.rating_count} reviews)</small>
+          </div>
+          <div class="row text-center mt-2 mb-3">
+            <div class="col-6"><strong>${s.product_count}</strong><br><small>Products</small></div>
+            <div class="col-6"><strong>${s.auction_count}</strong><br><small>Live Auctions</small></div>
+          </div>
+          <div class="d-flex">
+            <button class="btn btn-sm btn-primary flex-fill mr-1" onclick="viewSupplierProfile(${s.id})">View Profile</button>
+            <button class="btn btn-sm btn-success flex-fill" onclick="chatWithSupplier(${s.id},'${escHtml(s.businessName||s.name)}')"><i class="fa fa-comment"></i></button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(err){
+    grid.innerHTML = '<div class="col-12"><div class="alert alert-danger">Failed to load suppliers</div></div>';
+    console.error('loadSupplierNetwork error:', err);
+  }
+}
+
+async function viewSupplierProfile(supplierId){
+  try {
+    const data = await apiFetch('/importer/suppliers/' + supplierId);
+    const { supplier, products, auctions, ratingsSummary, reviews } = data;
+    const stars = Math.round(Number(ratingsSummary.avg));
+    const starsHtml = '★'.repeat(stars) + '☆'.repeat(5-stars);
+    const content = `
+      <div>
+        <h5>${escHtml(supplier.businessName||supplier.name)}</h5>
+        <p class="text-muted">${escHtml(supplier.productCategory||'')}</p>
+        <p><strong>Rating:</strong> <span style="color:#f39c12">${starsHtml}</span> (${ratingsSummary.cnt} reviews)</p>
+        <hr>
+        <h6>Active Products (${products.length})</h6>
+        ${products.slice(0,5).map(p=>`<div class="d-flex justify-content-between border-bottom py-1"><span>${escHtml(p.title)}</span><span>$${fmtCur(p.price)}</span></div>`).join('')}
+        <hr>
+        <h6>Live Auctions (${auctions.length})</h6>
+        ${auctions.slice(0,3).map(a=>`<div class="d-flex justify-content-between border-bottom py-1"><span>${escHtml(a.title||'—')}</span><span>$${fmtCur(a.current_price)}</span></div>`).join('')}
+        <hr>
+        <h6>Reviews</h6>
+        ${reviews.slice(0,3).map(r=>`<div class="mb-2"><strong>${escHtml(r.reviewer_name)}</strong> <span style="color:#f39c12">${'★'.repeat(r.score)}</span><p class="mb-0 text-muted small">${escHtml(r.review||'')}</p></div>`).join('')||'<p class="text-muted">No reviews</p>'}
+      </div>`;
+    showAppModal('Supplier Profile', content);
+  } catch(err){
+    showAppModal('Error', 'Failed to load supplier profile');
+  }
+}
+
+function chatWithSupplier(supplierId, supplierName){
+  // Navigate to chat section and open conversation
+  $('.importer-sidebar .nav-link').removeClass('active');
+  $('[data-section="importer-chat"]').addClass('active');
+  $('.section-content').removeClass('active');
+  $('#importer-chat').addClass('active');
+  setTimeout(()=>openImporterChat(supplierId, supplierName||'Supplier'), 200);
+  loadImporterConversations();
+}
+
+/* ============================================================
+   IMPORTER CHAT
+============================================================ */
+let _importerActiveChatId = null;
+let _importerChatPoll = null;
+
+async function loadImporterConversations(){
+  try {
+    const convos = await apiFetch('/chat/conversations');
+    const list = document.getElementById('importerConvoList');
+    if(!list) return;
+    list.innerHTML = convos.map(c=>`
+      <a href="#" class="list-group-item list-group-item-action ${_importerActiveChatId===c.id?'active':''}"
+         onclick="openImporterChat(${c.id},'${escHtml(c.businessName||c.name)}');return false;">
+        <div class="d-flex justify-content-between">
+          <strong>${escHtml(c.businessName||c.name)}</strong>
+          ${c.unread_count>0?`<span class="badge badge-danger">${c.unread_count}</span>`:''}
+        </div>
+        <small class="text-truncate d-block">${escHtml(c.last_message||'')}</small>
+      </a>`).join('') || '<p class="p-3 text-muted">No conversations yet.<br>Find a supplier and start chatting!</p>';
+  } catch(err){ console.error('loadImporterConversations error:', err); }
+}
+
+async function openImporterChat(userId, name){
+  _importerActiveChatId = userId;
+  const header = document.getElementById('importerChatHeader');
+  const input  = document.getElementById('importerChatInput');
+  if(header) header.innerHTML = `<strong><i class="fa fa-building"></i> ${escHtml(name)}</strong>`;
+  if(input)  input.style.display = '';
+  await fetchImporterMessages();
+  if(_importerChatPoll) clearInterval(_importerChatPoll);
+  _importerChatPoll = setInterval(fetchImporterMessages, 4000);
+  loadImporterConversations();
+}
+
+async function fetchImporterMessages(){
+  if(!_importerActiveChatId) return;
+  try {
+    const data = await apiFetch('/chat/messages/' + _importerActiveChatId);
+    const box = document.getElementById('importerChatMessages');
+    if(!box) return;
+    box.innerHTML = data.messages.map(m=>{
+      const mine = m.sender_id !== _importerActiveChatId;
+      return `<div style="text-align:${mine?'right':'left'};margin:4px 0;">
+        <span style="display:inline-block;background:${mine?'#27ae60':'#ecf0f1'};color:${mine?'#fff':'#333'};padding:6px 10px;border-radius:12px;max-width:70%;">${escHtml(m.content)}</span>
+        <div style="font-size:0.7rem;color:#aaa;">${new Date(m.created_at).toLocaleTimeString()}</div>
+      </div>`;
+    }).join('') || '<p class="text-muted text-center">No messages yet — start the conversation!</p>';
+    box.scrollTop = box.scrollHeight;
+  } catch(err){ console.error('fetchImporterMessages error:', err); }
+}
+
+function importerSendMessage(){
+  const input = document.getElementById('importerMsgInput');
+  if(!input || !_importerActiveChatId) return;
+  const content = input.value.trim();
+  if(!content) return;
+  apiFetch('/chat/messages', {method:'POST',body:JSON.stringify({receiver_id:_importerActiveChatId,content}),headers:{'Content-Type':'application/json'}})
+    .then(()=>{ input.value=''; fetchImporterMessages(); })
+    .catch(err=>alert('Send failed: ' + err.message));
+}

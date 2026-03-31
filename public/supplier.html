@@ -26,6 +26,9 @@
         <a class="nav-link active" href="#" data-section="dashboard"><i class="fa fa-tachometer"></i> Dashboard</a>
         <a class="nav-link" href="#" data-section="products"><i class="fa fa-cube"></i> My Products</a>
         <a class="nav-link" href="#" data-section="auctions"><i class="fa fa-gavel"></i> My Auctions</a>
+        <a class="nav-link" href="#" data-section="analytics"><i class="fa fa-bar-chart"></i> Analytics</a>
+        <a class="nav-link" href="#" data-section="relationships"><i class="fa fa-handshake-o"></i> Relationships</a>
+        <a class="nav-link" href="#" data-section="messages"><i class="fa fa-comments"></i> Messages</a>
         <a class="nav-link" href="#" id="logoutBtn"> <i class="fa fa-sign-out"></i> Logout </a>
       </nav>
     </div>
@@ -102,6 +105,143 @@
       <div id="bids" class="section-content" style="display:none;"><h3>Bid Management</h3></div>
       <div id="verification" class="section-content" style="display:none;"><h3>Verification</h3></div>
       <div id="profile" class="section-content" style="display:none;"><h3>Profile</h3></div>
+
+      <!-- ============================================================
+           ANALYTICS SECTION
+      ============================================================ -->
+      <div id="analytics" class="section-content" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3><i class="fa fa-bar-chart"></i> Sales Analytics</h3>
+          <button class="btn btn-outline-secondary btn-sm" onclick="loadSupplierAnalytics()">
+            <i class="fa fa-refresh"></i> Refresh
+          </button>
+        </div>
+
+        <!-- KPI row -->
+        <div class="row mb-4">
+          <div class="col-md-3 col-sm-6 mb-3"><div class="dashboard-card text-center"><div class="stat-number text-success" id="san-revenue">$0</div><div>Total Revenue</div></div></div>
+          <div class="col-md-3 col-sm-6 mb-3"><div class="dashboard-card text-center"><div class="stat-number text-primary" id="san-orders">0</div><div>Total Orders</div></div></div>
+          <div class="col-md-3 col-sm-6 mb-3"><div class="dashboard-card text-center"><div class="stat-number text-warning" id="san-bids">0</div><div>Total Bids</div></div></div>
+          <div class="col-md-3 col-sm-6 mb-3"><div class="dashboard-card text-center"><div class="stat-number text-info" id="san-rating">—</div><div>Avg Rating</div></div></div>
+        </div>
+
+        <!-- Monthly Revenue Chart -->
+        <div class="row mb-4">
+          <div class="col-md-8">
+            <div class="dashboard-card">
+              <h5>Monthly Revenue (Last 12 Months)</h5>
+              <canvas id="supplierSalesChart" height="120"></canvas>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="dashboard-card">
+              <h5>Top Products</h5>
+              <div id="supplierTopProducts"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Market Insights -->
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div class="dashboard-card">
+              <h5>Market Demand by Category</h5>
+              <canvas id="marketDemandChart" height="180"></canvas>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="dashboard-card">
+              <h5>Average Market Prices by Category</h5>
+              <canvas id="avgPricesChart" height="180"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="dashboard-card">
+          <h5>Recent Orders</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-striped">
+              <thead><tr><th>Order ID</th><th>Product</th><th>Buyer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody id="supplierRecentOrders"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           RELATIONSHIP MANAGEMENT SECTION
+      ============================================================ -->
+      <div id="relationships" class="section-content" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3><i class="fa fa-handshake-o"></i> Importer Relationships</h3>
+          <button class="btn btn-outline-secondary btn-sm" onclick="loadRelationships()">
+            <i class="fa fa-refresh"></i> Refresh
+          </button>
+        </div>
+
+        <!-- My Rating Summary -->
+        <div class="row mb-4">
+          <div class="col-md-4">
+            <div class="dashboard-card text-center">
+              <div class="stat-number text-warning" id="rel-avg-rating">—</div>
+              <div>My Average Rating</div>
+              <div id="rel-rating-stars" class="mt-2" style="color:#f39c12;font-size:1.3rem;"></div>
+              <small id="rel-rating-count" class="text-muted"></small>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <div class="dashboard-card">
+              <h6>Latest Reviews from Importers</h6>
+              <div id="rel-reviews-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Importer List with Rating Form -->
+        <div class="dashboard-card">
+          <h5>Importers I've Done Business With</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-striped">
+              <thead>
+                <tr><th>Company</th><th>Country</th><th>Orders</th><th>Spent</th><th>My Rating</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="importersRelTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           MESSAGES SECTION (Supplier side)
+      ============================================================ -->
+      <div id="messages" class="section-content" style="display:none;">
+        <h3 class="mb-4"><i class="fa fa-comments"></i> Messages</h3>
+        <div class="row">
+          <!-- Conversations List -->
+          <div class="col-md-4">
+            <div class="dashboard-card" style="min-height:500px;">
+              <h6>Conversations</h6>
+              <div id="supplierConvoList" class="list-group list-group-flush"></div>
+            </div>
+          </div>
+          <!-- Chat Window -->
+          <div class="col-md-8">
+            <div class="dashboard-card" style="min-height:500px;display:flex;flex-direction:column;">
+              <div id="supplierChatHeader" style="border-bottom:1px solid #eee;padding-bottom:8px;margin-bottom:10px;">
+                <span class="text-muted">Select a conversation</span>
+              </div>
+              <div id="supplierChatMessages" style="flex:1;overflow-y:auto;max-height:380px;padding:8px;"></div>
+              <div class="input-group mt-2" id="supplierChatInput" style="display:none;">
+                <input type="text" id="supplierMsgInput" class="form-control" placeholder="Type a message…">
+                <div class="input-group-append">
+                  <button class="btn btn-success" onclick="supplierSendMessage()"><i class="fa fa-paper-plane"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
     </div>
   </div>
@@ -279,8 +419,7 @@
 <script src="assets/js/jquery-migrate.js"></script>
 <script src="assets/packages/bootstrap/libraries/popper.js"></script>
 <script src="assets/packages/bootstrap/bootstrap.js"></script>
-
-<!-- load supplier.js (استبدل بالمحتوى المرفق في الأسفل) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="assets/js/supplier.js"></script>
 </body>
 </html>

@@ -80,6 +80,9 @@
                     <a class="nav-link" href="#" data-section="orders">
                         <i class="fa fa-shopping-cart"></i> Orders
                     </a>
+                    <a class="nav-link" href="#" data-section="analytics">
+                        <i class="fa fa-bar-chart"></i> Analytics
+                    </a>
                 </nav>
             </div>
 
@@ -345,7 +348,153 @@
 </div>
 </div>
 
-</div>            </div>
+</div>
+
+<!-- ============================================================
+     ANALYTICS SECTION
+============================================================ -->
+<div id="analytics" class="section-content">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="fa fa-bar-chart"></i> Full Analytics Dashboard</h3>
+    <button class="btn btn-outline-secondary btn-sm" onclick="loadAnalytics()">
+      <i class="fa fa-refresh"></i> Refresh
+    </button>
+  </div>
+
+  <!-- Overview KPI Cards -->
+  <div class="row mb-4" id="analyticsKpiRow">
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="stat-card text-center">
+        <div class="stat-number text-success" id="an-revenue">$0</div>
+        <h6>Total Revenue</h6>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="stat-card text-center">
+        <div class="stat-number text-primary" id="an-orders">0</div>
+        <h6>Total Orders</h6>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="stat-card text-center">
+        <div class="stat-number text-warning" id="an-users">0</div>
+        <h6>Total Users</h6>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="stat-card text-center">
+        <div class="stat-number text-info" id="an-auctions">0</div>
+        <h6>Live Auctions</h6>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="stat-card text-center">
+        <div class="stat-number text-danger" id="an-suppliers">0</div>
+        <h6>Suppliers</h6>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="stat-card text-center">
+        <div class="stat-number" style="color:#8e44ad" id="an-importers">0</div>
+        <h6>Importers</h6>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="stat-card text-center">
+        <div class="stat-number text-warning" id="an-pending-orders">0</div>
+        <h6>Pending Orders</h6>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="stat-card text-center">
+        <div class="stat-number text-success" id="an-products">0</div>
+        <h6>Active Products</h6>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sales Chart + Order Status Breakdown -->
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <div class="dashboard-card">
+        <h5 class="mb-3">Monthly Revenue (Last 12 Months)</h5>
+        <canvas id="salesChart" height="110"></canvas>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="dashboard-card">
+        <h5 class="mb-3">Order Status Breakdown</h5>
+        <canvas id="orderStatusChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Growth + Role Distribution -->
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <div class="dashboard-card">
+        <h5 class="mb-3">User Registrations (Last 12 Months)</h5>
+        <canvas id="userGrowthChart" height="110"></canvas>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="dashboard-card">
+        <h5 class="mb-3">User Role Distribution</h5>
+        <canvas id="roleDistChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Performance -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="dashboard-card">
+        <h5 class="mb-3">Revenue by Category</h5>
+        <canvas id="categoryRevenueChart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="dashboard-card">
+        <h5 class="mb-3">Products by Category</h5>
+        <canvas id="categoryProductsChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Products Table -->
+  <div class="dashboard-card mb-4">
+    <h5 class="mb-3">Top Selling Products</h5>
+    <div class="table-responsive">
+      <table class="table table-sm table-striped">
+        <thead><tr><th>#</th><th>Product</th><th>Orders</th><th>Revenue</th></tr></thead>
+        <tbody id="topProductsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Auction Performance -->
+  <div class="row">
+    <div class="col-md-5">
+      <div class="dashboard-card">
+        <h5 class="mb-3">Auction Status Breakdown</h5>
+        <canvas id="auctionStatusChart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="dashboard-card">
+        <h5 class="mb-3">Top Auctions by Bid Count</h5>
+        <div class="table-responsive">
+          <table class="table table-sm table-striped">
+            <thead><tr><th>Product</th><th>Bids</th><th>Current Price</th><th>Status</th></tr></thead>
+            <tbody id="topAuctionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+            </div>
         </div>
     </div>
 
@@ -898,6 +1047,9 @@
     <script type="text/javascript" src="assets/js/jquery-migrate.js"></script>
     <script type="text/javascript" src="assets/packages/bootstrap/libraries/popper.js"></script>
     <script type="text/javascript" src="assets/packages/bootstrap/bootstrap.js"></script>
+
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
     <!-- Our separated admin JS -->
     <script src="assets/js/admin.js"></script>
