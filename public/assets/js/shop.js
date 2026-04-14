@@ -6,6 +6,13 @@ const API_BASE = 'http://72.60.45.156:5000/api'; // -> نقطة دخول الـ 
 const PRODUCTS_ENDPOINT = API_BASE + '/products';
 const QUOTES_ENDPOINT = API_BASE + '/quotes';
 
+let marketplaceAccess = {
+  isGuest: true,
+  role: '',
+  showCommerceActions: true,
+  canUseCommerceActions: false
+};
+
 // ----------------- helpers / API -----------------
 async function apiFetch(path, options = {}) {
   // path should start with '/' e.g. '/products' or '/cart'
@@ -43,6 +50,86 @@ async function apiFetch(path, options = {}) {
 function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,"\\'"); }
 function formatMoney(n){ return '$' + (Number(n||0)).toFixed(2); }
 
+function readStoredSession() {
+  try {
+    const raw = localStorage.getItem('authSession');
+    return raw ? JSON.parse(raw) : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function getCurrentRole() {
+  const session = readStoredSession();
+  if (session && session.role) return String(session.role).toLowerCase();
+  const legacyRole = localStorage.getItem('role');
+  return String(legacyRole || '').toLowerCase();
+}
+
+function isImporterRole(role) {
+  return ['importer', 'buyer-importer', 'importer_role'].includes(String(role || '').toLowerCase());
+}
+
+function isSupplierRole(role) {
+  return ['supplier', 'seller', 'producer'].includes(String(role || '').toLowerCase());
+}
+
+function refreshMarketplaceAccess() {
+  const token = localStorage.getItem('token');
+  const role = getCurrentRole();
+  const isGuest = !token;
+
+  marketplaceAccess = {
+    isGuest: isGuest,
+    role: role,
+    showCommerceActions: isGuest || isImporterRole(role),
+    canUseCommerceActions: Boolean(token) && isImporterRole(role)
+  };
+
+  return marketplaceAccess;
+}
+
+function applyMarketplaceAccessUI() {
+  const access = refreshMarketplaceAccess();
+  const cartDropdown = document.getElementById('cartDropdown');
+  if (cartDropdown && cartDropdown.closest('.nav-item')) {
+    cartDropdown.closest('.nav-item').style.display = access.showCommerceActions ? '' : 'none';
+  }
+}
+
+function showMarketplaceAccessModal(mode) {
+  const titleEl = document.getElementById('accessModalTitle');
+  const messageEl = document.getElementById('accessModalMessage');
+  const loginBtn = document.getElementById('accessModalLoginBtn');
+  const registerBtn = document.getElementById('accessModalRegisterBtn');
+  const closeBtn = document.getElementById('accessModalCloseBtn');
+
+  if (!titleEl || !messageEl || !loginBtn || !registerBtn || !closeBtn) {
+    if (mode === 'restricted') {
+      alert('Cart and quote are available for importer accounts only.');
+    } else {
+      $('#loginRequiredModal').modal('show');
+    }
+    return;
+  }
+
+  if (mode === 'restricted') {
+    titleEl.innerHTML = '<i class="fa fa-ban text-warning"></i> Importer Access Only';
+    messageEl.textContent = 'Cart and quote are available for importer accounts only. Supplier accounts cannot use these actions.';
+    loginBtn.classList.add('d-none');
+    registerBtn.classList.add('d-none');
+    closeBtn.classList.remove('d-none');
+  } else {
+    titleEl.innerHTML = '<i class="fa fa-exclamation-circle text-warning"></i> Importer Login Required';
+    messageEl.textContent = 'Please log in or register as an importer to use quotes and cart.';
+    loginBtn.classList.remove('d-none');
+    registerBtn.classList.remove('d-none');
+    closeBtn.classList.add('d-none');
+  }
+
+  $('#loginRequiredModal').modal('show');
+}
+
 // ----------------- CART -----------------
 let cart = [];
 
@@ -58,8 +145,12 @@ function initCart(){
 
 async function loadCartFromServer(){
   try {
-    const token = localStorage.getItem('token');
-    if (!token) return initCart(); // fallback: local
+    const access = refreshMarketplaceAccess();
+    if (!access.canUseCommerceActions) {
+      cart = [];
+      updateCartUI();
+      return;
+    }
     const resp = await apiFetch('/cart'); // يفترض GET /api/cart
     if (resp && resp.items) {
       cart = resp.items.map(it => ({
@@ -107,10 +198,14 @@ function showAddedModal(nameOrObj, items){
 }
 
 async function addToCart(productId, name, price, image) {
-  // إذا لم يوجد token: نعرض modal تسجيل الدخول
-  const token = localStorage.getItem('token');
-  if (!token) {
-    $('#loginRequiredModal').modal('show');
+  const access = refreshMarketplaceAccess();
+  if (access.isGuest) {
+    showMarketplaceAccessModal('guest');
+    return;
+  }
+
+  if (!access.canUseCommerceActions) {
+    showMarketplaceAccessModal('restricted');
     return;
   }
 
@@ -191,6 +286,7 @@ function updateCartUI(){
 
 // ----------------- PRODUCTS render & fetch -----------------
 function productCardHtml(p){
+  const access = marketplaceAccess;
   const images = (function(){
     if (!p) return [];
     if (p.images){
@@ -207,8 +303,7 @@ function productCardHtml(p){
     <div class="product-card position-relative" data-id="${p.id}">
       <div style="position:relative">
         <div class="product-badge">${escapeHtml(status)}</div>
-        <input type="checkbox" class="compare-checkbox" data-product="${p.id}" style="display:none">
-        <img class="card-img-top" src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}">
+<img class="card-img-top" src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}">
       </div>
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start mb-2">
@@ -232,8 +327,8 @@ function productCardHtml(p){
         </div>
 
         <div class="product-actions d-flex">
-          <button class="btn quote-btn btn-sm mr-1" data-action="quote" data-id="${p.id}"><i class="fa fa-file-invoice"></i> Quote</button>
-          <button class="btn cart-btn btn-sm mr-1" data-action="cart" data-id="${p.id}" data-name="${escapeHtml(p.title)}" data-price="${p.price||p.min_price||0}" data-img="${escapeHtml(img)}"><i class="fa fa-cart-plus"></i> Cart</button>
+          ${access.showCommerceActions ? `<button class="btn quote-btn btn-sm mr-1" data-action="quote" data-id="${p.id}"><i class="fa fa-file-invoice"></i> Quote</button>` : ''}
+          ${access.showCommerceActions ? `<button class="btn cart-btn btn-sm mr-1" data-action="cart" data-id="${p.id}" data-name="${escapeHtml(p.title)}" data-price="${p.price||p.min_price||0}" data-img="${escapeHtml(img)}"><i class="fa fa-cart-plus"></i> Cart</button>` : ''}
           <button class="btn btn-outline-secondary btn-sm" data-action="view" data-id="${p.id}"><i class="fa fa-eye"></i></button>
         </div>
       </div>
@@ -249,6 +344,8 @@ async function fetchProducts(params = {}){
 
 async function loadAndRenderProducts(filters = {}){
   try {
+    refreshMarketplaceAccess();
+    applyMarketplaceAccessUI();
     const grid = document.getElementById('productsGrid');
     if (grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px">Loading...</div>';
     const products = await fetchProducts(filters);
@@ -267,6 +364,7 @@ async function loadAndRenderProducts(filters = {}){
 // ----------------- QUICK VIEW & QUOTE -----------------
 async function openQuickView(id){
   try {
+    const access = refreshMarketplaceAccess();
     const p = await apiFetch('/products/' + id);
     if (!p) return alert('Product not found');
     const images = (p.images ? (function(){ try{return JSON.parse(p.images);}catch(e){return Array.isArray(p.images)?p.images:[]; } })() : []);
@@ -281,8 +379,8 @@ async function openQuickView(id){
           <p><strong>Min order:</strong> ${p.min_order||'—'} kg</p>
           <p><strong>Lead time:</strong> ${p.lead_time||'—'}</p>
           <div class="d-flex">
-            <button class="btn quote-btn mr-2" id="quickQuoteBtn">Request Quote</button>
-            <button class="btn cart-btn" id="quickAddBtn">Add to Cart</button>
+            ${access.showCommerceActions ? '<button class="btn quote-btn mr-2" id="quickQuoteBtn">Request Quote</button>' : ''}
+            ${access.showCommerceActions ? '<button class="btn cart-btn" id="quickAddBtn">Add to Cart</button>' : ''}
           </div>
         </div>
       </div>
@@ -291,13 +389,26 @@ async function openQuickView(id){
     if (container) container.innerHTML = html;
     $('#quickViewModal').modal('show');
 
-    document.getElementById('quickQuoteBtn').onclick = ()=>{ $('#quickViewModal').modal('hide'); openQuoteModal(p.id); };
-    document.getElementById('quickAddBtn').onclick = ()=>{ $('#quickViewModal').modal('hide'); addToCart(String(p.id), p.title, p.price||p.min_price||0, img); };
+    const quoteBtn = document.getElementById('quickQuoteBtn');
+    const addBtn = document.getElementById('quickAddBtn');
+    if (quoteBtn) quoteBtn.onclick = ()=>{ $('#quickViewModal').modal('hide'); openQuoteModal(p.id); };
+    if (addBtn) addBtn.onclick = ()=>{ $('#quickViewModal').modal('hide'); addToCart(String(p.id), p.title, p.price||p.min_price||0, img); };
   } catch(e){ console.error(e); alert('Error'); }
 }
 
 function openQuoteModal(p){
   (async ()=>{
+    const access = refreshMarketplaceAccess();
+    if (access.isGuest) {
+      showMarketplaceAccessModal('guest');
+      return;
+    }
+
+    if (!access.canUseCommerceActions) {
+      showMarketplaceAccessModal('restricted');
+      return;
+    }
+
     let product;
     if (typeof p === 'number' || typeof p === 'string') {
       product = await apiFetch('/products/' + p);
@@ -346,7 +457,7 @@ function applyFiltersUI(){
   const params = {};
   if (category) params.category = category;
   if (certification) params.certification = certification;
-  if (search) params.q = search;
+  if (search) params.search = search;
   if (quantity) params.quantity = quantity;
   loadAndRenderProducts(params);
 }
@@ -409,6 +520,8 @@ $(function(){
 
 // ----------------- INIT on DOM ready -----------------
 document.addEventListener('DOMContentLoaded', function(){
+  refreshMarketplaceAccess();
+  applyMarketplaceAccessUI();
   initCart();
   // حاول تحمل السلة من السيرفر لو كان token موجود
   loadCartFromServer().catch(()=>{});
@@ -417,16 +530,7 @@ document.addEventListener('DOMContentLoaded', function(){
   const applyBtn = document.getElementById('applyFiltersBtn');
   const clearBtn = document.getElementById('clearFiltersBtn');
   const searchInput = document.getElementById('searchFilter');
-  const compareMode = document.getElementById('compareMode');
-
   if (applyBtn) applyBtn.addEventListener('click', applyFiltersUI);
   if (clearBtn) clearBtn.addEventListener('click', clearFiltersUI);
   if (searchInput) searchInput.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); applyFiltersUI(); } });
-
-  if (compareMode) compareMode.addEventListener('change', function(){
-    const checked = this.checked;
-    document.querySelectorAll('.compare-checkbox').forEach(cb => cb.style.display = checked ? 'block' : 'none');
-    if (checked) alert('Select up to 3 products to compare');
-    else document.querySelectorAll('.compare-checkbox').forEach(cb => cb.checked = false);
-  });
 });

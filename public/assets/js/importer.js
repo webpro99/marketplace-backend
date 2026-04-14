@@ -5,6 +5,12 @@ const role = localStorage.getItem('role');
 
 if (!token || role !== 'importer') { window.location.href = 'login.html'; }
 
+function clearStoredAuth() {
+  ['authSession', 'token', 'username', 'role', 'user'].forEach(function(key) {
+    localStorage.removeItem(key);
+  });
+}
+
 // ==================== GLOBAL STATE ====================
 let currentAuctions = [];          // live auctions
 let myBids = [];
@@ -18,7 +24,14 @@ let userProfile = {};
 async function apiFetch(url, options = {}) {
   options.headers = options.headers || {};
   options.headers['Authorization'] = 'Bearer ' + token;
-  options.headers['Content-Type'] = 'application/json';
+  if (options.body && !(options.body instanceof FormData)) {
+    options.headers['Content-Type'] = 'application/json';
+    if (typeof options.body !== 'string') {
+      options.body = JSON.stringify(options.body);
+    }
+  } else if (options.body instanceof FormData) {
+    delete options.headers['Content-Type'];
+  }
   const res = await fetch(API_BASE + url, options);
   if (!res.ok) {
     let errText = 'request failed';
@@ -62,20 +75,47 @@ function showAppModal(title, body, type = 'info', footerHtml = '') {
   const titleEl = $('#appModalTitle');
   const bodyEl = $('#appModalBody');
   const footerEl = $('#appModalFooter');
+  const iconWrap = $('#appModalIcon');
+  const iconEl = $('#appModalIconSymbol');
+  const contentEl = $('#appModalContent');
 
-  const typeClass = {
-    success: 'text-success',
-    danger: 'text-danger',
-    warning: 'text-warning',
-    info: 'text-info'
-  }[type] || 'text-info';
+  const tone = {
+    success: { titleClass: 'text-success', iconClass: 'is-success', icon: 'fa-check' },
+    danger: { titleClass: 'text-danger', iconClass: 'is-danger', icon: 'fa-times' },
+    warning: { titleClass: 'text-warning', iconClass: 'is-warning', icon: 'fa-exclamation' },
+    info: { titleClass: 'text-info', iconClass: 'is-info', icon: 'fa-info' }
+  }[type] || { titleClass: 'text-info', iconClass: 'is-info', icon: 'fa-info' };
 
-  titleEl.attr('class', typeClass).text(title);
-  bodyEl.html(body);
+  titleEl.attr('class', 'mb-2 ' + tone.titleClass).text(title || 'Notice');
+  bodyEl.html(escHtml(typeof body === 'string' ? body : JSON.stringify(body || {})).replace(/\n/g, '<br>'));
+  iconWrap.attr('class', 'app-feedback-icon ' + tone.iconClass);
+  iconEl.attr('class', 'fa ' + tone.icon);
+  contentEl.removeClass('tone-success tone-danger tone-warning tone-info').addClass('tone-' + type);
   if (footerHtml) footerEl.html(footerHtml);
-  else footerEl.html('<button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>');
+  else footerEl.html('<button type="button" class="btn btn-app-feedback-close btn-sm" data-dismiss="modal">Close</button>');
 
   $('#appModal').modal('show');
+}
+
+function importerDocumentTypeLabel(type) {
+  const labels = {
+    business_license: 'Business License',
+    company_registration: 'Company Registration',
+    tax_certificate: 'Tax Certificate'
+  };
+  return labels[type] || type || 'Document';
+}
+
+function importerDocumentStatusMeta(status) {
+  if (status === 'approved') return { badge: 'success', icon: 'fa-check-circle text-success', stepClass: 'completed', label: 'Approved' };
+  if (status === 'rejected') return { badge: 'danger', icon: 'fa-times-circle text-danger', stepClass: 'pending', label: 'Rejected' };
+  if (status === 'pending') return { badge: 'warning', icon: 'fa-clock text-warning', stepClass: 'pending', label: 'Pending Review' };
+  return { badge: 'secondary', icon: 'fa-file text-muted', stepClass: 'pending', label: 'Pending Upload' };
+}
+
+function importerDocumentLink(fileName) {
+  if (!fileName) return '';
+  return '/uploads/importer-documents/' + encodeURIComponent(fileName);
 }
 
 // ==================== SECTION LOADERS ====================
@@ -116,7 +156,7 @@ async function loadDashboard() {
     document.getElementById('dashboard-quick').innerHTML = `
       <div class="dashboard-card"><h5>Quick Stats</h5><div class="row text-center">
         <div class="col-6"><div class="border rounded p-2"><div class="h6 mb-0">${((leading/activeBids.length)*100 || 0).toFixed(0)}%</div><small>Win Rate</small></div></div>
-        <div class="col-6"><div class="border rounded p-2"><div class="h6 mb-0">${orders.filter(o => o.status === 'shipped').length}</div><small>Total Wins</small></div></div>
+        <div class="col-6"><div class="border rounded p-2"><div class="h6 mb-0">${orders.filter(o => o.auction_id).length}</div><small>Total Wins</small></div></div>
       </div></div>
     `;
     $('.countdown-timer').each((i,el) => startCountdown($(el), $(el).data('end')));
@@ -128,9 +168,23 @@ async function loadDashboard() {
 
 async function loadLiveAuctions() {
   try {
-    currentAuctions = await apiFetch('/auctions');
+    const auctions = await apiFetch('/auctions');
+    currentAuctions = (auctions || []).filter(a => {
+      const endTime = new Date(a.end_time).getTime();
+      return !Number.isNaN(endTime) && endTime > Date.now();
+    });
     const grid = document.getElementById('auctionsGrid');
     grid.innerHTML = '';
+    if (!currentAuctions.length) {
+      grid.innerHTML = `
+        <div class="col-12">
+          <div class="dashboard-card text-center py-4">
+            <p class="text-muted mb-0">No live auctions available right now.</p>
+          </div>
+        </div>
+      `;
+      return;
+    }
     currentAuctions.forEach(a => {
       grid.innerHTML += `
         <div class="col-md-6">
@@ -140,8 +194,7 @@ async function loadLiveAuctions() {
             <div class="bid-info p-3 mb-3 rounded"><div class="current-bid text-center">$${a.current_price}/kg</div><small class="d-block text-center">Current Bid</small><div class="countdown-timer text-center mt-2" data-end="${a.end_time}">--:--:--</div></div>
             <div class="d-flex gap-2">
               <button class="btn bid-btn flex-fill" onclick="showBidModal('${a.id}')"><i class="fa fa-gavel"></i> Place Bid</button>
-              <button class="btn btn-outline-secondary" onclick="toggleWatchlist('${a.id}')"><i class="fa fa-eye"></i> Watch</button>
-              <button class="btn btn-outline-info" onclick="showQuoteModal('${a.id}')"><i class="fa fa-file-alt"></i> Quote</button>
+              <a class="btn btn-outline-secondary" href="auction-details.html?auctionId=${encodeURIComponent(a.id)}"><i class="fa fa-eye"></i> Watch</a>
             </div>
             <small class="d-block text-center mt-2">Min increment: $${a.min_increment || 0.05}/kg</small>
           </div>
@@ -175,10 +228,14 @@ async function loadMyBids() {
 async function loadWonAuctions() {
   try {
     const orders = await apiFetch('/orders/mine');
-    const won = orders.filter(o => o.status === 'shipped');
+    const won = orders.filter(o => o.auction_id);
+    if (!won.length) {
+      document.getElementById('wonAuctionsTable').innerHTML = '<div class="text-center text-muted py-3">No won auction orders yet</div>';
+      return;
+    }
     let html = '<table class="table table-striped"><thead><tr><th>Product</th><th>Order Ref</th><th>Total</th><th>Won Date</th><th>Status</th></tr></thead><tbody>';
     won.forEach(o => {
-      html += `<tr><td><strong>${o.product_title}</strong></td><td>${o.order_ref || o.id}</td><td>$${o.amount}</td><td>${o.created_at?.slice(0,10)}</td><td><span class="badge badge-success">shipped</span></td></tr>`;
+      html += `<tr><td><strong>${o.product_title || 'Auction Order'}</strong></td><td>${o.order_ref || o.id}</td><td>$${o.amount}</td><td>${o.created_at?.slice(0,10)}</td><td><span class="badge badge-${o.status==='delivered'?'success':o.status==='shipped'?'primary':'warning'}">${o.status || 'pending'}</span></td></tr>`;
     });
     html += '</tbody></table>';
     document.getElementById('wonAuctionsTable').innerHTML = html;
@@ -227,15 +284,18 @@ async function loadOrderTracking() {
     myOrders.forEach(o => {
       const progress = o.progress || 0;
       const stepClass = (step) => progress >= step ? 'completed' : (progress >= step-25 ? 'current' : 'pending');
+      const deliverBtn = o.status === 'shipped'
+        ? `<button class="btn btn-sm btn-success mt-2" onclick="importerConfirmDelivery(${o.id})"><i class="fa fa-check"></i> Confirm Delivery</button>`
+        : '';
       html += `
         <div class="order-item mb-4 p-3 border rounded">
-          <div class="d-flex justify-content-between"><div><h5>Order #${o.order_ref || o.id}</h5><p>${o.product_title} - ${o.quantity}kg</p><p><strong>Total: $${o.amount}</strong></p></div><span class="badge badge-${o.status==='shipped'?'success':'warning'}">${o.status}</span></div>
-          <div class="tracking-progress"><div class="progress mb-3" style="height:8px;"><div class="progress-bar bg-success" style="width:${progress}%"></div></div>
+          <div class="d-flex justify-content-between align-items-start"><div><h5>Order #${o.order_ref || o.id}</h5><p>${o.product_title} - ${o.quantity}kg</p><p><strong>Total: $${o.amount}</strong></p>${deliverBtn}</div><span class="badge badge-${o.status==='delivered'?'success':o.status==='shipped'?'primary':'warning'}">${o.status}</span></div>
+          <div class="tracking-progress"><div class="progress mb-3 mt-2" style="height:8px;"><div class="progress-bar bg-success" style="width:${progress}%"></div></div>
           <div class="d-flex justify-content-between text-center">
             <div class="step ${stepClass(25)}"><i class="fa fa-check-circle"></i><small>Confirmed</small></div>
             <div class="step ${stepClass(50)}"><i class="fa fa-cog"></i><small>Processing</small></div>
             <div class="step ${stepClass(75)}"><i class="fa fa-ship"></i><small>Shipped</small></div>
-            <div class="step ${stepClass(100)}"><i class="fa fa-home"></i><small>shipped</small></div>
+            <div class="step ${stepClass(100)}"><i class="fa fa-home"></i><small>Delivered</small></div>
           </div></div>
         </div>`;
     });
@@ -243,6 +303,17 @@ async function loadOrderTracking() {
   } catch (e) {
     console.error(e);
     showAppModal('Error', 'Failed to load order tracking: ' + (e.message || ''), 'danger');
+  }
+}
+
+async function importerConfirmDelivery(orderId) {
+  if (!confirm('Confirm that you received this order?')) return;
+  try {
+    await apiFetch(`/orders/${orderId}/deliver`, { method: 'PUT' });
+    showAppModal('Success', 'Delivery confirmed. Thank you!', 'success');
+    loadOrderTracking();
+  } catch (err) {
+    showAppModal('Error', 'Failed to confirm delivery: ' + (err.message || ''), 'danger');
   }
 }
 
@@ -469,14 +540,118 @@ window.payInvoice = async (invoiceId) => {
 
 async function loadProfile() {
   try {
-    userProfile = await apiFetch('/users/me');
+    const [user, docsData] = await Promise.all([
+      apiFetch('/users/me'),
+      apiFetch('/importer/profile/documents')
+    ]);
+    userProfile = user;
+    const documents = docsData.documents || [];
+    const requiredTypes = docsData.requiredTypes || ['business_license', 'company_registration', 'tax_certificate'];
+    const documentsByType = {};
+
+    documents.forEach(function(doc) {
+      documentsByType[doc.type] = doc;
+    });
+
+    const verificationSteps = requiredTypes.map(function(type) {
+      const doc = documentsByType[type];
+      const meta = importerDocumentStatusMeta(doc && doc.status);
+      const helperText = doc
+        ? meta.label
+        : 'Pending upload';
+
+      return `
+        <div class="verification-step ${meta.stepClass}">
+          <i class="fa ${meta.icon}"></i>
+          <div class="verification-step-copy">
+            <strong>${importerDocumentTypeLabel(type)}</strong>
+            <small class="d-block text-muted">${helperText}</small>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const uploadedDocumentsRows = documents.map(function(doc) {
+      const meta = importerDocumentStatusMeta(doc.status);
+      return `
+        <tr>
+          <td>${importerDocumentTypeLabel(doc.type)}</td>
+          <td><span class="badge badge-${meta.badge}">${meta.label}</span></td>
+          <td>${doc.created_at ? new Date(doc.created_at).toLocaleDateString() : '—'}</td>
+          <td>${doc.file ? `<a href="${importerDocumentLink(doc.file)}" target="_blank">View file</a>` : '—'}</td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="4" class="text-center text-muted">No documents uploaded yet</td></tr>';
+
     document.getElementById('profileContainer').innerHTML = `
       <div class="col-md-8">
-        <div class="dashboard-card"><div class="row"><div class="col-md-6"><label>Company Name</label><p>${userProfile.businessName || userProfile.username}</p></div><div class="col-md-6"><label>Contact</label><p>${userProfile.email}</p></div></div></div>
-        <div class="dashboard-card"><h5>Verification Status</h5><div class="verification-steps"><div class="verification-step completed"><i class="fa fa-check-circle text-success"></i> Basic Information</div><div class="verification-step pending"><i class="fa fa-clock text-warning"></i> Business Registration</div></div></div>
+        <div class="dashboard-card mb-4">
+          <div class="row">
+            <div class="col-md-6 mb-3 mb-md-0">
+              <label>Company Name</label>
+              <p class="mb-0">${escHtml(userProfile.companyName || userProfile.businessName || userProfile.username || '—')}</p>
+            </div>
+            <div class="col-md-6">
+              <label>Contact</label>
+              <p class="mb-0">${escHtml(userProfile.email || '—')}</p>
+            </div>
+          </div>
+          <div class="row mt-3">
+            <div class="col-md-6 mb-3 mb-md-0">
+              <label>Import License</label>
+              <p class="mb-0">${escHtml(userProfile.importLicenseNumber || '—')}</p>
+            </div>
+            <div class="col-md-6">
+              <label>Countries Of Interest</label>
+              <p class="mb-0">${escHtml(userProfile.countriesOfInterest || '—')}</p>
+            </div>
+          </div>
+        </div>
+        <div class="dashboard-card mb-4">
+          <h5>Verification Status</h5>
+          <div class="verification-steps">
+            <div class="verification-step completed">
+              <i class="fa fa-check-circle text-success"></i>
+              <div class="verification-step-copy">
+                <strong>Basic Information</strong>
+                <small class="d-block text-muted">Profile information saved</small>
+              </div>
+            </div>
+            ${verificationSteps}
+          </div>
+        </div>
+        <div class="dashboard-card">
+          <h5>Uploaded Documents</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-striped mb-0">
+              <thead>
+                <tr><th>Document Type</th><th>Status</th><th>Uploaded</th><th>File</th></tr>
+              </thead>
+              <tbody>${uploadedDocumentsRows}</tbody>
+            </table>
+          </div>
+        </div>
       </div>
       <div class="col-md-4">
-        <div class="dashboard-card"><h5>Required Documents</h5><div class="document-list"><div class="document-item completed"><i class="fa fa-file-pdf"></i> Business License <i class="fa fa-check ml-auto"></i></div></div></div>
+        <div class="dashboard-card importer-upload-card">
+          <h5>Required Documents</h5>
+          <p class="text-muted small mb-3">Upload the required company papers here. Re-uploading the same type will replace the old file and reset it to pending review.</p>
+          <div class="form-group">
+            <label>Document Type</label>
+            <select class="form-control" id="importerDocType">
+              <option value="business_license">Business License</option>
+              <option value="company_registration">Company Registration</option>
+              <option value="tax_certificate">Tax Certificate</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Choose File</label>
+            <input type="file" class="form-control-file" id="importerDocFile" accept=".pdf,.jpg,.jpeg,.png,.webp">
+          </div>
+          <button class="btn btn-success btn-block" onclick="uploadImporterDocument()">
+            <i class="fa fa-upload"></i> Upload Document
+          </button>
+        </div>
       </div>
     `;
   } catch (e) {
@@ -484,6 +659,33 @@ async function loadProfile() {
     showAppModal('Error', 'Failed to load profile: ' + (e.message || ''), 'danger');
   }
 }
+
+window.uploadImporterDocument = async () => {
+  const typeInput = document.getElementById('importerDocType');
+  const fileInput = document.getElementById('importerDocFile');
+
+  if (!typeInput || !fileInput || !fileInput.files || !fileInput.files[0]) {
+    showAppModal('Missing File', 'Please choose a document file first.', 'warning');
+    return;
+  }
+
+  try {
+    const formData = new FormData();
+    formData.append('type', typeInput.value);
+    formData.append('document', fileInput.files[0]);
+
+    await apiFetch('/importer/profile/documents', {
+      method: 'POST',
+      body: formData
+    });
+
+    fileInput.value = '';
+    showAppModal('Document Uploaded', 'Document uploaded successfully and sent for review.', 'success');
+    await loadProfile();
+  } catch (err) {
+    showAppModal('Upload Failed', err.message || 'Upload failed', 'danger');
+  }
+};
 
 // ==================== ACTIONS ====================
 window.showBidModal = async (auctionId) => {
@@ -752,7 +954,7 @@ window.submitNewQuoteRequest = async () => {
   }
 };
 
-window.logout = () => { localStorage.clear(); window.location.href = 'login.html'; };
+window.logout = () => { clearStoredAuth(); window.location.href = 'login.html'; };
 
 // ==================== NAVIGATION & INIT ====================
 $(document).ready(function() {
@@ -762,11 +964,13 @@ $(document).ready(function() {
   loadDashboard();
 
   $('.importer-sidebar .nav-link').click(function(e) {
+    const section = $(this).data('section');
+    if (!section) {
+      return;
+    }
     e.preventDefault();
-    if ($(this).attr('href') === 'auction.html') return;
     $('.importer-sidebar .nav-link').removeClass('active');
     $(this).addClass('active');
-    const section = $(this).data('section');
     $('.section-content').removeClass('active');
     $('#' + section).addClass('active');
 
@@ -858,7 +1062,7 @@ window.saveProfile = async () => {
 
     await apiFetch("/users/update",{
       method:"PUT",
-      body:JSON.stringify(data)
+      body:data
     });
 
     $("#editProfileModal").modal("hide");
@@ -887,6 +1091,16 @@ function statusColor(s){
   return map[s] || '#95a5a6';
 }
 function progressColor(p){ return p===100?'#2ecc71':p>=70?'#9b59b6':p>=40?'#e67e22':'#3498db'; }
+function negotiationStatusClass(status){
+  if(status === 'accepted') return 'success';
+  if(status === 'rejected') return 'danger';
+  return 'warning';
+}
+function negotiationDecisionLabel(decision){
+  if(decision === 'accepted') return 'Accepted';
+  if(decision === 'rejected') return 'Rejected';
+  return 'Pending';
+}
 
 async function loadEnhancedTracking(){
   const container = document.getElementById('enhancedTrackingList');
@@ -931,7 +1145,7 @@ async function loadEnhancedTracking(){
         <div class="mt-2">
           ${o.status==='delivered'?`<button class="btn btn-sm btn-outline-warning" onclick="rateSupplierFromOrder(${o.seller_id},${o.id},'${escHtml(o.seller_name||'')}')">★ Rate Supplier</button> `:''}
           <button class="btn btn-sm btn-outline-danger" onclick="flagQualityIssue(${o.id})">⚑ Flag Quality Issue</button>
-          <button class="btn btn-sm btn-outline-primary" onclick="chatWithSupplier(${o.seller_id},'${escHtml(o.seller_name||'')}')"><i class="fa fa-comment"></i> Chat</button>
+          <button class="btn btn-sm btn-outline-primary" onclick="chatWithSupplier(${o.seller_id},'${escHtml(o.seller_name||'')}')"><i class="fa fa-comment"></i> Negotiate</button>
         </div>
       </div>`).join('');
   } catch(err){
@@ -1041,7 +1255,6 @@ async function viewSupplierProfile(supplierId){
 }
 
 function chatWithSupplier(supplierId, supplierName){
-  // Navigate to chat section and open conversation
   $('.importer-sidebar .nav-link').removeClass('active');
   $('[data-section="importer-chat"]').addClass('active');
   $('.section-content').removeClass('active');
@@ -1069,7 +1282,7 @@ async function loadImporterConversations(){
           ${c.unread_count>0?`<span class="badge badge-danger">${c.unread_count}</span>`:''}
         </div>
         <small class="text-truncate d-block">${escHtml(c.last_message||'')}</small>
-      </a>`).join('') || '<p class="p-3 text-muted">No conversations yet.<br>Find a supplier and start chatting!</p>';
+      </a>`).join('') || '<p class="p-3 text-muted">No negotiation threads yet.<br>Open a supplier and send your first offer.</p>';
   } catch(err){ console.error('loadImporterConversations error:', err); }
 }
 
@@ -1077,12 +1290,57 @@ async function openImporterChat(userId, name){
   _importerActiveChatId = userId;
   const header = document.getElementById('importerChatHeader');
   const input  = document.getElementById('importerChatInput');
-  if(header) header.innerHTML = `<strong><i class="fa fa-building"></i> ${escHtml(name)}</strong>`;
+  if(header) header.innerHTML = `<strong><i class="fa fa-building"></i> ${escHtml(name)}</strong><div class="small text-muted">Send a commercial offer or respond to incoming supplier offers.</div>`;
   if(input)  input.style.display = '';
   await fetchImporterMessages();
   if(_importerChatPoll) clearInterval(_importerChatPoll);
   _importerChatPoll = setInterval(fetchImporterMessages, 4000);
   loadImporterConversations();
+}
+
+function renderImporterNegotiationMessage(m){
+  const mine = m.sender_id !== _importerActiveChatId;
+  const sideStyle = mine ? 'text-align:right;' : 'text-align:left;';
+
+  if(m.message_type === 'offer'){
+    const meta = m.meta || {};
+    const pendingIncoming = !mine && meta.status === 'pending';
+
+    return `<div style="${sideStyle} margin:8px 0;">
+      <div style="display:inline-block;background:${mine?'#27ae60':'#f6f7f9'};color:${mine?'#fff':'#333'};padding:12px;border-radius:12px;max-width:80%;min-width:280px;text-align:left;">
+        <div class="d-flex justify-content-between align-items-center">
+          <strong>${mine ? 'Your Offer' : 'Supplier Offer'}</strong>
+          <span class="badge badge-${negotiationStatusClass(meta.status)}">${escHtml(negotiationDecisionLabel(meta.status))}</span>
+        </div>
+        <div class="mt-2"><strong>Price:</strong> $${fmtCur(meta.price)}/kg</div>
+        <div><strong>Quantity:</strong> ${Number(meta.quantity || 0)} kg</div>
+        <div><strong>Note:</strong> ${escHtml(meta.note || 'No note')}</div>
+        <div style="font-size:0.75rem;opacity:0.8;margin-top:6px;">${new Date(m.created_at).toLocaleString()}</div>
+        ${pendingIncoming ? `
+          <div class="mt-2 d-flex">
+            <button class="btn btn-sm btn-light mr-2" onclick="respondToImporterOffer(${m.id},'accepted')">Accept</button>
+            <button class="btn btn-sm btn-outline-light" onclick="respondToImporterOffer(${m.id},'rejected')">Reject</button>
+          </div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  if(m.message_type === 'response'){
+    const meta = m.meta || {};
+    return `<div style="${sideStyle} margin:8px 0;">
+      <div style="display:inline-block;background:${mine?'#145a32':'#eef2f7'};color:${mine?'#fff':'#333'};padding:10px 12px;border-radius:12px;max-width:75%;">
+        <strong>${mine ? 'Your Response' : 'Supplier Response'}:</strong> Offer ${escHtml(negotiationDecisionLabel(meta.decision))}
+        ${meta.order_id ? `<div class="mt-1 small">Order created: ORD-${meta.order_id}</div>` : ''}
+        <div style="font-size:0.75rem;opacity:0.8;margin-top:6px;">${new Date(m.created_at).toLocaleString()}</div>
+      </div>
+    </div>`;
+  }
+
+  return `<div style="${sideStyle} margin:8px 0;">
+    <div style="display:inline-block;background:#f8f9fa;color:#333;padding:10px 12px;border-radius:12px;max-width:75%;">
+      Legacy record
+    </div>
+  </div>`;
 }
 
 async function fetchImporterMessages(){
@@ -1091,23 +1349,55 @@ async function fetchImporterMessages(){
     const data = await apiFetch('/chat/messages/' + _importerActiveChatId);
     const box = document.getElementById('importerChatMessages');
     if(!box) return;
-    box.innerHTML = data.messages.map(m=>{
-      const mine = m.sender_id !== _importerActiveChatId;
-      return `<div style="text-align:${mine?'right':'left'};margin:4px 0;">
-        <span style="display:inline-block;background:${mine?'#27ae60':'#ecf0f1'};color:${mine?'#fff':'#333'};padding:6px 10px;border-radius:12px;max-width:70%;">${escHtml(m.content)}</span>
-        <div style="font-size:0.7rem;color:#aaa;">${new Date(m.created_at).toLocaleTimeString()}</div>
-      </div>`;
-    }).join('') || '<p class="text-muted text-center">No messages yet — start the conversation!</p>';
+    box.innerHTML = data.messages.map(renderImporterNegotiationMessage).join('') || '<p class="text-muted text-center">No commercial offers yet</p>';
     box.scrollTop = box.scrollHeight;
   } catch(err){ console.error('fetchImporterMessages error:', err); }
 }
 
-function importerSendMessage(){
-  const input = document.getElementById('importerMsgInput');
-  if(!input || !_importerActiveChatId) return;
-  const content = input.value.trim();
-  if(!content) return;
-  apiFetch('/chat/messages', {method:'POST',body:JSON.stringify({receiver_id:_importerActiveChatId,content}),headers:{'Content-Type':'application/json'}})
-    .then(()=>{ input.value=''; fetchImporterMessages(); })
-    .catch(err=>alert('Send failed: ' + err.message));
+function importerSendOffer(){
+  const price = document.getElementById('importerOfferPrice');
+  const quantity = document.getElementById('importerOfferQuantity');
+  const note = document.getElementById('importerOfferNote');
+  if(!_importerActiveChatId || !price || !quantity) return;
+
+  apiFetch('/chat/offers', {
+    method:'POST',
+    body: JSON.stringify({
+      receiver_id:_importerActiveChatId,
+      price: price.value,
+      quantity: quantity.value,
+      note: note ? note.value : ''
+    })
+  })
+    .then(()=>{
+      price.value = '';
+      quantity.value = '';
+      if(note) note.value = '';
+      fetchImporterMessages();
+      loadImporterConversations();
+    })
+    .catch(err=>alert('Offer send failed: ' + err.message));
+}
+
+function respondToImporterOffer(offerId, decision){
+  apiFetch('/chat/offers/' + offerId + '/respond', {
+    method:'POST',
+    body: JSON.stringify({ decision })
+  })
+    .then((result)=>{
+      fetchImporterMessages();
+      loadImporterConversations();
+      loadWonAuctions();
+      loadEnhancedTracking();
+      showAppModal(
+        decision === 'accepted' && result && result.order
+          ? 'Order Created'
+          : 'Response Submitted',
+        decision === 'accepted' && result && result.order
+          ? `Offer accepted successfully. Order ${result.order.orderRef} was created.`
+          : `Offer ${decision === 'accepted' ? 'accepted' : 'rejected'} successfully.`,
+        'success'
+      );
+    })
+    .catch(err=>showAppModal('Response Failed', err.message, 'danger'));
 }

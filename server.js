@@ -61,8 +61,10 @@ app.use("/api/chat", chatRoutes);
 // Importer
 const importerSuppliers = require("./routes/importer/suppliers");
 const importerTracking  = require("./routes/importer/tracking");
+const importerProfile   = require("./routes/importer/profile");
 app.use("/api/importer/suppliers", importerSuppliers);
 app.use("/api/importer/tracking",  importerTracking);
+app.use("/api/importer/profile",   importerProfile);
 
 app.use("/uploads", express.static("uploads"));
 // ==============================

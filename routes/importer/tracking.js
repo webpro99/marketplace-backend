@@ -5,6 +5,7 @@ const db = require("../../config/db");
 const util = require("util");
 const query = util.promisify(db.query).bind(db);
 const verifyToken = require("../../middleware/auth");
+const { finalizeExpiredAuctions } = require("../../lib/order-workflow");
 
 /* ======================================================
    GET /api/importer/tracking
@@ -12,6 +13,7 @@ const verifyToken = require("../../middleware/auth");
 ====================================================== */
 router.get("/", verifyToken, async (req, res) => {
   try {
+    await finalizeExpiredAuctions(query);
     const userId = req.user.id;
 
     const orders = await query(`
@@ -61,6 +63,7 @@ router.get("/", verifyToken, async (req, res) => {
 ====================================================== */
 router.get("/:orderId", verifyToken, async (req, res) => {
   try {
+    await finalizeExpiredAuctions(query);
     const userId  = req.user.id;
     const orderId = req.params.orderId;
 

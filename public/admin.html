@@ -35,9 +35,6 @@
                             <i class="fa fa-user"></i> Administrator
                         </button>
                         <div class="dropdown-menu dropdown-menu-right">
-                            <a class="dropdown-item" href="#"><i class="fa fa-user"></i> My Profile</a>
-                            <a class="dropdown-item" href="#"><i class="fa fa-cog"></i> Settings</a>
-                            <div class="dropdown-divider"></div>
                             <a class="dropdown-item text-danger" href="#" onclick="logout()">
                                 <i class="fa fa-sign-out"></i> Logout
                             </a>
@@ -186,7 +183,12 @@
 
 <div id="suppliers" class="section-content">
 
-<h3 class="mb-4">Supplier Management</h3>
+<div class="d-flex justify-content-between align-items-center mb-4">
+<div>
+<h3 class="mb-1">Supplier Document Approvals</h3>
+<p class="text-muted mb-0">Review the verification files uploaded by suppliers and approve or reject each submission.</p>
+</div>
+</div>
 
 <div class="dashboard-card">
 <div class="table-responsive">
@@ -198,9 +200,9 @@
 <th>Supplier ID</th>
 <th>Company Name</th>
 <th>Contact Person</th>
-<th>Products</th>
-<th>Status</th>
-<th>Rating</th>
+<th>Documents</th>
+<th>Verification</th>
+<th>Last Upload</th>
 <th>Actions</th>
 </tr>
 </thead>
@@ -218,7 +220,12 @@
 
 <div id="importers" class="section-content">
 
-<h3 class="mb-4">Importer Management</h3>
+<div class="d-flex justify-content-between align-items-center mb-4">
+<div>
+<h3 class="mb-1">Importer Verification Approvals</h3>
+<p class="text-muted mb-0">Review company details, import license information, and uploaded importer files before approving access.</p>
+</div>
+</div>
 
 <div class="dashboard-card">
 <div class="table-responsive">
@@ -229,10 +236,10 @@
 <tr>
 <th>Importer ID</th>
 <th>Company Name</th>
-<th>Country</th>
 <th>Contact Person</th>
-<th>Status</th>
-<th>Total Bids</th>
+<th>Import License</th>
+<th>Uploaded File</th>
+<th>Verification</th>
 <th>Actions</th>
 </tr>
 </thead>
@@ -609,41 +616,59 @@
 <!-- VIEW SUPPLIER MODAL -->
 <div class="modal fade" id="viewSupplierModal">
 
-<div class="modal-dialog">
+<div class="modal-dialog modal-lg">
 <div class="modal-content">
 
 <div class="modal-header">
-<h5 class="modal-title">Supplier Details</h5>
+<h5 class="modal-title">Supplier Verification Review</h5>
 <button class="close" data-dismiss="modal">&times;</button>
 </div>
 
 <div class="modal-body">
-
-<div class="form-group">
-<label>Name</label>
-<input type="text" class="form-control" id="viewSupplierName" readonly>
+<div class="row">
+<div class="col-md-4">
+<div class="dashboard-card approval-summary-card mb-3">
+<label class="small text-muted mb-1">Contact Person</label>
+<div id="viewSupplierName" class="font-weight-bold">-</div>
+</div>
+</div>
+<div class="col-md-4">
+<div class="dashboard-card approval-summary-card mb-3">
+<label class="small text-muted mb-1">Email</label>
+<div id="viewSupplierEmail" class="font-weight-bold">-</div>
+</div>
+</div>
+<div class="col-md-4">
+<div class="dashboard-card approval-summary-card mb-3">
+<label class="small text-muted mb-1">Business Name</label>
+<div id="viewSupplierBusiness" class="font-weight-bold">-</div>
+</div>
+</div>
 </div>
 
-<div class="form-group">
-<label>Email</label>
-<input type="text" class="form-control" id="viewSupplierEmail" readonly>
+<div class="d-flex justify-content-between align-items-center mb-3">
+<h6 class="mb-0">Uploaded Documents</h6>
+<span id="viewSupplierStatus" class="status-badge status-pending">Pending</span>
 </div>
 
-<div class="form-group">
-<label>Business Name</label>
-<input type="text" class="form-control" id="viewSupplierBusiness" readonly>
+<div class="table-responsive">
+<table class="table table-sm table-striped">
+<thead>
+<tr>
+<th>Type</th>
+<th>File</th>
+<th>Status</th>
+<th>Uploaded</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="supplierDocumentsTableBody">
+<tr>
+<td colspan="5">No documents uploaded yet.</td>
+</tr>
+</tbody>
+</table>
 </div>
-
-<div class="form-group">
-<label>Product Category</label>
-<input type="text" class="form-control" id="viewSupplierCategory" readonly>
-</div>
-
-<div class="form-group">
-<label>Status</label>
-<input type="text" class="form-control" id="viewSupplierStatus" readonly>
-</div>
-
 </div>
 
 <div class="modal-footer">
@@ -724,44 +749,67 @@
 <!-- VIEW IMPORTER MODAL -->
 <div class="modal fade" id="viewImporterModal">
 
-<div class="modal-dialog">
+<div class="modal-dialog modal-lg">
 <div class="modal-content">
 
 <div class="modal-header">
-<h5 class="modal-title">Importer Details</h5>
+<h5 class="modal-title">Importer Verification Review</h5>
 <button class="close" data-dismiss="modal">&times;</button>
 </div>
 
 <div class="modal-body">
-
+<div class="row">
+<div class="col-md-6">
 <div class="form-group">
 <label>Name</label>
 <input type="text" class="form-control" id="viewImporterName" readonly>
 </div>
-
+</div>
+<div class="col-md-6">
 <div class="form-group">
 <label>Email</label>
 <input type="text" class="form-control" id="viewImporterEmail" readonly>
 </div>
-
+</div>
+<div class="col-md-6">
 <div class="form-group">
 <label>Company</label>
 <input type="text" class="form-control" id="viewImporterCompany" readonly>
 </div>
-
+</div>
+<div class="col-md-6">
 <div class="form-group">
-<label>Country</label>
+<label>Countries Of Interest</label>
 <input type="text" class="form-control" id="viewImporterCountry" readonly>
 </div>
-
+</div>
+<div class="col-md-6">
 <div class="form-group">
-<label>Status</label>
+<label>Import License Number</label>
+<input type="text" class="form-control" id="viewImporterLicense" readonly>
+</div>
+</div>
+<div class="col-md-6">
+<div class="form-group">
+<label>Uploaded File</label>
+<div class="form-control d-flex align-items-center" id="viewImporterFileWrap">
+<span id="viewImporterFileText" class="text-muted">No file uploaded</span>
+</div>
+</div>
+</div>
+<div class="col-md-12">
+<div class="form-group">
+<label>Verification Status</label>
 <input type="text" class="form-control" id="viewImporterStatus" readonly>
+</div>
+</div>
 </div>
 
 </div>
 
 <div class="modal-footer">
+<button class="btn btn-danger" id="rejectImporterBtn">Reject</button>
+<button class="btn btn-success" id="approveImporterBtn">Approve</button>
 <button class="btn btn-secondary" data-dismiss="modal">Close</button>
 </div>
 

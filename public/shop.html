@@ -98,11 +98,7 @@
       <div class="row align-items-center mb-3">
         <div class="col-md-6"><h5><i class="fa fa-filter"></i> Filter Products</h5></div>
         <div class="col-md-6 text-right">
-          <div class="form-check form-check-inline">
-            <input class="form-check-input" type="checkbox" id="compareMode">
-            <label class="form-check-label" for="compareMode">Compare Products</label>
-          </div>
-          <button class="btn btn-outline-secondary btn-sm ml-2" id="clearFiltersBtn"><i class="fa fa-times"></i> Clear</button>
+          <button class="btn btn-outline-secondary btn-sm" id="clearFiltersBtn"><i class="fa fa-times"></i> Clear</button>
         </div>
       </div>
 
@@ -184,11 +180,12 @@
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
     <div class="modal-content">
       <div class="modal-body text-center">
-        <h5 class="mb-2"><i class="fa fa-exclamation-circle text-warning"></i> You must be logged in</h5>
-        <p class="small text-muted">Please log in or register to add items to your cart.</p>
+        <h5 class="mb-2" id="accessModalTitle"><i class="fa fa-exclamation-circle text-warning"></i> Importer Login Required</h5>
+        <p class="small text-muted" id="accessModalMessage">Please log in or register as an importer to use quotes and cart.</p>
         <div class="d-flex justify-content-center mt-3">
-          <a href="/login.html" class="btn btn-primary mr-2">Log in</a>
-          <a href="/register.html" class="btn btn-outline-secondary" data-dismiss="modal">Continue as guest</a>
+          <a href="/login.html" class="btn btn-primary mr-2" id="accessModalLoginBtn">Log in</a>
+          <a href="/register.html" class="btn btn-outline-secondary mr-2" id="accessModalRegisterBtn">Register</a>
+          <button type="button" class="btn btn-light d-none" data-dismiss="modal" id="accessModalCloseBtn">Close</button>
         </div>
       </div>
     </div>
@@ -196,7 +193,6 @@
 </div>
   <footer class="py-4 bg-white border-top">
     <div class="container text-center">
-      <small>&copy; 2026 Freshcery | Agricultural Marketplace</small>
     </div>
   </footer>
 
@@ -209,6 +205,5 @@
 
   <!-- external marketplace JS -->
   <script src="assets/js/shop.js"></script>
-  <script src="assets/js/navbar.js"></script>
 </body>
 </html>

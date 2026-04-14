@@ -5,6 +5,17 @@ const db = require("../config/db");
 const util = require('util');
 const query = util.promisify(db.query).bind(db);
 const verifyToken = require("../middleware/auth");
+const { createOrder, finalizeExpiredAuctions } = require('../lib/order-workflow');
+
+function ensureImporter(req, res) {
+  const role = String(req.user && req.user.role || '').toLowerCase();
+  if (role === 'importer' || role === 'buyer-importer' || role === 'importer_role') {
+    return true;
+  }
+
+  res.status(403).json({ error: 'Cart is available for importer accounts only' });
+  return false;
+}
 
 // Helper: get or create cart for user
 async function getOrCreateCart(userId) {
@@ -18,6 +29,8 @@ async function getOrCreateCart(userId) {
 // GET cart
 router.get('/', verifyToken, async (req, res) => {
   try {
+    await finalizeExpiredAuctions(query);
+    if (!ensureImporter(req, res)) return;
     const cart = await getOrCreateCart(req.user.id);
     const items = await query(
       `SELECT ci.id, ci.product_id, ci.quantity, ci.unit_price, p.title, p.images, p.stock_unit
@@ -35,6 +48,8 @@ router.get('/', verifyToken, async (req, res) => {
 // POST add item (body: product_id, quantity)
 router.post('/', verifyToken, async (req,res)=>{
   try {
+    await finalizeExpiredAuctions(query);
+    if (!ensureImporter(req, res)) return;
     const userId = req.user.id;
     const { product_id, quantity = 1 } = req.body;
     const cart = await getOrCreateCart(userId);
@@ -63,6 +78,7 @@ router.post('/', verifyToken, async (req,res)=>{
 // PUT update quantity (body: quantity)
 router.put('/item/:id', verifyToken, async (req,res)=>{
   try {
+    if (!ensureImporter(req, res)) return;
     const userId = req.user.id;
     const itemId = req.params.id;
     const { quantity } = req.body;
@@ -81,6 +97,7 @@ router.put('/item/:id', verifyToken, async (req,res)=>{
 // DELETE item
 router.delete('/item/:id', verifyToken, async (req,res)=>{
   try {
+    if (!ensureImporter(req, res)) return;
     const userId = req.user.id;
     const itemId = req.params.id;
     await query("DELETE FROM cart_items WHERE id = ? AND cart_id IN (SELECT id FROM carts WHERE user_id = ?)", [itemId, userId]);
@@ -99,6 +116,7 @@ router.post('/checkout', verifyToken, async (req,res)=>{
 
   // We'll fetch cart items, create order rows (one per item) inside transaction
   try {
+    if (!ensureImporter(req, res)) return;
     // Start transaction
     await query("START TRANSACTION");
 
@@ -110,26 +128,29 @@ router.post('/checkout', verifyToken, async (req,res)=>{
     }
 
     // Generate order_ref once for this checkout
-    const orderRef = 'ORD-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(1000 + Math.random()*9000);
-
-    // Insert one order per item
     const createdOrders = [];
     for (const it of items) {
-      const insert = await query(
-        `INSERT INTO orders (buyer_id, seller_id, auction_id, product_id, quantity, unit_price, status, payment_method, payment_status)
-         VALUES (?,?,?,?,?,?,?,?,?)`,
-        [userId, it.supplier_id || null, null, it.product_id, it.quantity, it.unit_price, 'pending', payment_method, 'pending']
-      );
-      const orderId = insert.insertId;
-      // Optionally update an order_ref column in invoices table or orders table (not present) — we can use invoices later.
-      createdOrders.push(orderId);
+      const created = await createOrder(query, {
+        buyerId: userId,
+        sellerId: it.supplier_id || null,
+        auctionId: null,
+        productId: it.product_id,
+        quantity: it.quantity,
+        unitPrice: it.unit_price,
+        status: 'pending',
+        paymentMethod: payment_method,
+        paymentStatus: 'pending',
+        productTitle: it.title || 'Marketplace Order',
+        trackingDescription: 'Order placed from marketplace cart checkout'
+      });
+      createdOrders.push(created.orderId);
     }
 
     // Clear cart_items
     await query("DELETE FROM cart_items WHERE cart_id = ?", [cart.id]);
 
     await query("COMMIT");
-    res.json({ success: true, order_ref: orderRef, orders: createdOrders });
+    res.json({ success: true, orders: createdOrders });
   } catch (err) {
     console.error(err);
     await query("ROLLBACK");

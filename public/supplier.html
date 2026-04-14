@@ -26,9 +26,13 @@
         <a class="nav-link active" href="#" data-section="dashboard"><i class="fa fa-tachometer"></i> Dashboard</a>
         <a class="nav-link" href="#" data-section="products"><i class="fa fa-cube"></i> My Products</a>
         <a class="nav-link" href="#" data-section="auctions"><i class="fa fa-gavel"></i> My Auctions</a>
+        <a class="nav-link" href="#" data-section="orders"><i class="fa fa-shopping-bag"></i> Orders</a>
         <a class="nav-link" href="#" data-section="analytics"><i class="fa fa-bar-chart"></i> Analytics</a>
+        <a class="nav-link" href="#" data-section="verification"><i class="fa fa-file-text-o"></i> Verification Docs</a>
+        <a class="nav-link" href="#" data-section="profile"><i class="fa fa-user-circle-o"></i> Company Profile</a>
         <a class="nav-link" href="#" data-section="relationships"><i class="fa fa-handshake-o"></i> Relationships</a>
-        <a class="nav-link" href="#" data-section="messages"><i class="fa fa-comments"></i> Messages</a>
+        <a class="nav-link" href="#" data-section="messages"><i class="fa fa-comments"></i> Price Negotiations</a>
+        <a class="nav-link" href="shop.html"><i class="fa fa-arrow-left"></i> Back to Marketplace</a>
         <a class="nav-link" href="#" id="logoutBtn"> <i class="fa fa-sign-out"></i> Logout </a>
       </nav>
     </div>
@@ -77,7 +81,7 @@
         <div class="dashboard-card mb-3">
           <div class="row">
             <div class="col-md-3"><label>Category</label><select id="categoryFilter" class="form-control"><option value="">All</option><option value="vegetables">Vegetables</option><option value="fruits">Fruits</option></select></div>
-            <div class="col-md-3"><label>Status</label><select id="statusFilter" class="form-control"><option value="">All</option><option value="approved">Approved</option><option value="pending">Pending</option></select></div>
+            <div class="col-md-3"><label>Status</label><select id="statusFilter" class="form-control"><option value="">All</option><option value="approved">Approved</option><option value="pending">Pending Review</option><option value="rejected">Needs Attention</option></select></div>
             <div class="col-md-3"><label>Stock</label><select id="stockFilter" class="form-control"><option value="">All</option><option value="in_stock">In Stock</option><option value="out_of_stock">Out</option></select></div>
             <div class="col-md-3"><label>Certification</label><select id="certificationFilter" class="form-control"><option value="">All</option><option value="organic">Organic</option><option value="globalgap">GlobalG.A.P.</option></select></div>
           </div>
@@ -101,10 +105,89 @@
         <div class="row" id="myAuctionsRow"></div>
       </div>
 
+      <div id="orders" class="section-content" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3><i class="fa fa-shopping-bag"></i> Orders</h3>
+          <button class="btn btn-outline-secondary btn-sm" onclick="loadSupplierOrders()">
+            <i class="fa fa-refresh"></i> Refresh
+          </button>
+        </div>
+        <div class="dashboard-card">
+          <div class="table-responsive">
+            <table class="table table-striped table-sm">
+              <thead>
+                <tr>
+                  <th>Order Ref</th>
+                  <th>Buyer</th>
+                  <th>Product</th>
+                  <th>Source</th>
+                  <th>Quantity</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="supplierOrdersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- BIDS, VERIFICATION, PROFILE (kept minimal for now) -->
       <div id="bids" class="section-content" style="display:none;"><h3>Bid Management</h3></div>
-      <div id="verification" class="section-content" style="display:none;"><h3>Verification</h3></div>
-      <div id="profile" class="section-content" style="display:none;"><h3>Profile</h3></div>
+      <div id="verification" class="section-content" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3><i class="fa fa-file-text-o"></i> Verification Documents</h3>
+          <button class="btn btn-outline-secondary btn-sm" onclick="loadSupplierDocuments()">
+            <i class="fa fa-refresh"></i> Refresh
+          </button>
+        </div>
+
+        <div class="dashboard-card mb-4">
+          <p class="mb-2">Upload the required business papers here. Each upload replaces the previous file of the same type and goes back to <strong>Pending</strong> review.</p>
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label>Business License</label>
+              <select class="form-control mb-2" id="supplierDocType">
+                <option value="business_license">Business License</option>
+                <option value="company_registration">Company Registration</option>
+                <option value="tax_certificate">Tax Certificate</option>
+              </select>
+              <input type="file" class="form-control-file mb-2" id="supplierDocFile" accept=".pdf,.jpg,.jpeg,.png,.webp">
+              <button class="btn btn-success btn-sm" onclick="uploadSupplierDocument()">
+                <i class="fa fa-upload"></i> Upload Document
+              </button>
+            </div>
+            <div class="col-md-8">
+              <div class="alert alert-info mb-0">
+                Use this area for company documents only. Commercial negotiation must happen through the structured offer workflow, not free chat.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <h5>Uploaded Documents</h5>
+          <div class="table-responsive">
+            <table class="table table-sm table-striped">
+              <thead>
+                <tr><th>Document Type</th><th>Status</th><th>Uploaded</th><th>File</th></tr>
+              </thead>
+              <tbody id="supplierDocumentsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div id="profile" class="section-content" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3><i class="fa fa-user-circle-o"></i> Company Profile</h3>
+          <button class="btn btn-primary btn-sm" id="editSupplierProfileBtn">
+            <i class="fa fa-edit"></i> Edit Profile
+          </button>
+        </div>
+        <div class="row" id="supplierProfileContainer"></div>
+      </div>
 
       <!-- ============================================================
            ANALYTICS SECTION
@@ -213,29 +296,45 @@
       </div>
 
       <!-- ============================================================
-           MESSAGES SECTION (Supplier side)
+           NEGOTIATIONS SECTION (Supplier side)
       ============================================================ -->
       <div id="messages" class="section-content" style="display:none;">
-        <h3 class="mb-4"><i class="fa fa-comments"></i> Messages</h3>
+        <h3 class="mb-4"><i class="fa fa-comments"></i> Price Negotiations</h3>
         <div class="row">
-          <!-- Conversations List -->
           <div class="col-md-4">
-            <div class="dashboard-card" style="min-height:500px;">
-              <h6>Conversations</h6>
-              <div id="supplierConvoList" class="list-group list-group-flush"></div>
+            <div class="dashboard-card negotiation-panel negotiation-threads-panel" style="min-height:500px;">
+              <h6>Negotiation Threads</h6>
+              <div id="supplierConvoList" class="negotiation-thread-list"></div>
             </div>
           </div>
-          <!-- Chat Window -->
           <div class="col-md-8">
-            <div class="dashboard-card" style="min-height:500px;display:flex;flex-direction:column;">
-              <div id="supplierChatHeader" style="border-bottom:1px solid #eee;padding-bottom:8px;margin-bottom:10px;">
-                <span class="text-muted">Select a conversation</span>
+            <div class="dashboard-card negotiation-panel negotiation-chat-panel" style="min-height:500px;display:flex;flex-direction:column;">
+              <div id="supplierChatHeader" class="negotiation-chat-header">
+                <span class="text-muted">Select an importer to review and respond to commercial offers</span>
               </div>
-              <div id="supplierChatMessages" style="flex:1;overflow-y:auto;max-height:380px;padding:8px;"></div>
-              <div class="input-group mt-2" id="supplierChatInput" style="display:none;">
-                <input type="text" id="supplierMsgInput" class="form-control" placeholder="Type a message…">
-                <div class="input-group-append">
-                  <button class="btn btn-success" onclick="supplierSendMessage()"><i class="fa fa-paper-plane"></i></button>
+              <div class="alert alert-warning py-2 small negotiation-note">
+                Free-form chat is disabled. Send only price offers, then accept or reject offers from the other side.
+              </div>
+              <div id="supplierChatMessages" class="negotiation-stream"></div>
+              <div class="input-group mt-2 negotiation-composer" id="supplierChatInput" style="display:none;">
+                <div class="w-100">
+                  <div class="form-row">
+                    <div class="form-group col-md-4">
+                      <label class="small mb-1">Offer Price ($/kg)</label>
+                      <input type="number" id="supplierOfferPrice" class="form-control" min="0.01" step="0.01">
+                    </div>
+                    <div class="form-group col-md-4">
+                      <label class="small mb-1">Quantity (kg)</label>
+                      <input type="number" id="supplierOfferQuantity" class="form-control" min="1" step="1">
+                    </div>
+                    <div class="form-group col-md-4">
+                      <label class="small mb-1">Commercial Note</label>
+                      <input type="text" id="supplierOfferNote" class="form-control" placeholder="MOQ, delivery, packaging...">
+                    </div>
+                  </div>
+                  <button class="btn btn-success btn-block" onclick="supplierSendOffer()">
+                    <i class="fa fa-paper-plane"></i> Send Offer
+                  </button>
                 </div>
               </div>
             </div>
@@ -358,6 +457,166 @@
   </div>
 </div>
 
+<!-- EDIT PRODUCT MODAL -->
+<div class="modal fade" id="editProductModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form id="editProductForm" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Product</h5>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editProductId">
+
+        <div class="form-row">
+          <div class="form-group col-md-6">
+            <label>Product Name *</label>
+            <input id="editTitle" class="form-control" type="text" required>
+          </div>
+          <div class="form-group col-md-6">
+            <label>Category *</label>
+            <select id="editCategory" class="form-control" required>
+              <option value="">Select</option>
+              <option value="vegetables">Vegetables</option>
+              <option value="fruits">Fruits</option>
+              <option value="grains">Grains</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description *</label>
+          <textarea id="editDescription" class="form-control" rows="3" required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-md-4">
+            <label>Minimum Order (kg)</label>
+            <input id="editMinOrder" type="number" class="form-control" min="1">
+          </div>
+          <div class="form-group col-md-4">
+            <label>Lead Time (days)</label>
+            <input id="editLeadTime" type="number" class="form-control" min="1">
+          </div>
+          <div class="form-group col-md-4">
+            <label>Stock (kg)</label>
+            <input id="editStock" type="number" class="form-control" min="0">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-md-6">
+            <label>Min Price ($/kg)</label>
+            <input id="editMinPrice" step="0.01" type="number" class="form-control" min="0.01">
+          </div>
+          <div class="form-group col-md-6">
+            <label>Max Price ($/kg)</label>
+            <input id="editMaxPrice" step="0.01" type="number" class="form-control" min="0.01">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Certifications</label>
+          <div class="form-check">
+            <input class="form-check-input edit-certification" type="checkbox" value="organic" id="editCertOrganic">
+            <label class="form-check-label" for="editCertOrganic">Organic</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input edit-certification" type="checkbox" value="globalgap" id="editCertGG">
+            <label class="form-check-label" for="editCertGG">GlobalG.A.P.</label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-md-6">
+            <label>Grade</label>
+            <select id="editGrade" class="form-control">
+              <option value="">Select</option>
+              <option value="premium">Premium</option>
+              <option value="grade_a">Grade A</option>
+            </select>
+          </div>
+          <div class="form-group col-md-6">
+            <label>Packaging Options</label>
+            <input id="editPackaging" type="text" class="form-control" placeholder="e.g., 10kg cartons">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Storage Requirements</label>
+          <select id="editStorage" class="form-control">
+            <option value="">Select Storage</option>
+            <option value="Ambient">Ambient</option>
+            <option value="Refrigerated">Refrigerated</option>
+            <option value="Frozen">Frozen</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Additional Notes</label>
+          <textarea id="editAdditionalNotes" rows="2" class="form-control"></textarea>
+        </div>
+
+        <div class="alert alert-info mb-0">
+          Product images stay unchanged from this window. This modal updates product details only.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button id="updateProductBtn" type="button" class="btn btn-primary">Update Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="editSupplierProfileModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa fa-user-circle-o"></i> Edit Company Profile</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="editSupplierProfileForm">
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label>Business Name</label>
+              <input type="text" class="form-control" id="supplierBusinessName">
+            </div>
+            <div class="form-group col-md-6">
+              <label>Email</label>
+              <input type="email" class="form-control" id="supplierEmail">
+            </div>
+            <div class="form-group col-md-6">
+              <label>Phone</label>
+              <input type="text" class="form-control" id="supplierPhone">
+            </div>
+            <div class="form-group col-md-6">
+              <label>Business Registration Number</label>
+              <input type="text" class="form-control" id="supplierBusinessRegistrationNumber">
+            </div>
+            <div class="form-group col-md-6">
+              <label>Tax Number</label>
+              <input type="text" class="form-control" id="supplierTaxNumber">
+            </div>
+            <div class="form-group col-md-6">
+              <label>Address</label>
+              <input type="text" class="form-control" id="supplierAddress">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveSupplierProfileBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- CREATE AUCTION MODAL -->
 <div class="modal fade" id="createAuctionModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
@@ -411,6 +670,27 @@
         <button id="createAuctionBtn" type="button" class="btn btn-success">Create Auction</button>
       </div>
     </form>
+  </div>
+</div>
+
+<div class="modal fade" id="appFeedbackModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content app-feedback-modal">
+      <div class="modal-body">
+        <div class="app-feedback-layout">
+          <div class="app-feedback-icon is-info" id="appFeedbackIcon">
+            <i class="fa fa-info" id="appFeedbackIconSymbol"></i>
+          </div>
+          <div class="app-feedback-copy">
+            <h5 class="mb-2" id="appFeedbackTitle">Notice</h5>
+            <div id="appFeedbackBody" class="text-muted"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-app-feedback-close" data-dismiss="modal">Close</button>
+      </div>
+    </div>
   </div>
 </div>
 

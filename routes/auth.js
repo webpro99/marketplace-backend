@@ -97,6 +97,8 @@ if (!validPassword) {
 return res.status(401).json({ message: "Invalid password" });
 }
 
+const expiresInSeconds = 7 * 24 * 60 * 60;
+
 const token = jwt.sign(
 {
 id: user.id,
@@ -104,17 +106,21 @@ username: user.username,
 role: user.role
 },
 JWT_SECRET,
-{ expiresIn: "7d" }
+{ expiresIn: expiresInSeconds }
 );
 
 res.json({
 
 message: "Login successful",
 token: token,
+expiresAt: new Date(Date.now() + expiresInSeconds * 1000).toISOString(),
 user: {
 id: user.id,
+name: user.name,
+email: user.email,
 username: user.username,
-role: user.role
+role: user.role,
+status: user.status
 }
 
 });

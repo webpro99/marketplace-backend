@@ -31,6 +31,13 @@
             display: none;
             margin-bottom: 20px;
         }
+        .auth-switch {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .auth-switch .btn {
+            min-width: 160px;
+        }
     </style>
 </head>
 <body>
@@ -65,7 +72,7 @@
                         </li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <div class="avatar-header"><img src="assets/img/logo/avatar.jpg"></div> bahy
+                                <div class="avatar-header"><img src="assets/img/logo/avatar.jpg"></div>
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                                 <a class="dropdown-item" href="transaction.html">Transactions History</a>
@@ -186,7 +193,6 @@
                                             <input id="checkbox0" type="checkbox" name="remember">
                                             <label for="checkbox0" class="mb-0"> Remember Me? </label>
                                         </div>
-                                        <a href="login.html" class="text-light"><i class="fa fa-bell"></i> Forgot password?</a>
                                     </div>
                                 </div>
                                 <div class="form-group row text-center mt-4">
@@ -194,14 +200,9 @@
                                         <button type="submit" class="btn btn-primary btn-block text-uppercase">Log In</button>
                                     </div>
                                 </div>
-                                
-                                <!-- Login Hints -->
-                                <div class="admin-login-hint">
-                                    <i class="fa fa-info-circle"></i> Demo Accounts:<br>
-                                    Admin: "admin" / "admin123"<br>
-                                    Importer: "importer" / "importer123"<br>
-                                    Supplier: "supplier" / "supplier123"<br>
-                                    Customer: "user" / "user123"
+                                <div class="auth-switch">
+                                    <p class="mb-2 text-light">Don't have an account yet?</p>
+                                    <a href="register.html" class="btn btn-outline-light text-uppercase">Register</a>
                                 </div>
                             </form>
                         </div>
@@ -241,16 +242,6 @@
                     </ul>
                 </div>
                 <div class="col-md-3">
-                     <h5>Contact</h5>
-                     <ul>
-                         <li>
-                            <a href="tel:+620892738334"><i class="fa fa-phone"></i> 08272367238</a>
-                        </li>
-                        <li>
-                            <a href="mailto:hello@domain.com"><i class="fa fa-envelope"></i> hello@domain.com</a>
-                         </li>
-                     </ul>
-
                      <h5>Follow Us</h5>
                      <ul class="social">
                          <li>
@@ -264,22 +255,9 @@
                          </li>
                      </ul>
                 </div>
-                <div class="col-md-3">
-                     <h5>Get Our App</h5>
-                     <ul class="mb-0">
-                         <li class="download-app">
-                             <a href="#"><img src="assets/img/playstore.png"></a>
-                         </li>
-                         <li style="height: 200px">
-                             <div class="mockup">
-                                 <img src="assets/img/mockup.png">
-                             </div>
-                         </li>
-                     </ul>
-                </div>
             </div>
         </div>
-        <p class="copyright">&copy; 2018 Freshcery | Tradcod. All rights reserved.</p>
+        <p class="copyright">&copy; 2024 Freshcery. All rights reserved.</p>
     </footer>
 
     <script type="text/javascript" src="assets/js/jquery.js"></script>
@@ -292,14 +270,85 @@
     <script type="text/javascript" src="assets/packages/thumbelina/thumbelina.js"></script>
     <script type="text/javascript" src="assets/packages/bootstrap-touchspin/bootstrap-touchspin.js"></script>
     <script type="text/javascript" src="assets/js/theme.js"></script>
+    <script type="text/javascript" src="assets/js/auth-session.js"></script>
     
     <script> 
+    function getRequestedRedirect(role){
+        const params = new URLSearchParams(window.location.search);
+        const redirect = params.get("redirect");
+        const redirects = {
+            auctions: "auction.html",
+            cart: "cart.html",
+            checkout: "checkout.html",
+            importer: "importer.html",
+            shop: "shop.html",
+            supplier: "supplier.html",
+            admin: "admin.html"
+        };
+
+        if (redirect && redirects[redirect]) {
+            return redirects[redirect];
+        }
+
+        return window.AuthSession.getRedirectForRole(role);
+    }
+
+    function showLoginError(message){
+        const errorBox = document.getElementById("loginError");
+        errorBox.textContent = message || "Invalid username or password. Please try again.";
+        errorBox.style.display = "block";
+    }
+
+    async function redirectAuthenticatedUser(){
+        const currentSession = window.AuthSession.getAuthSession();
+
+        if (!currentSession || !currentSession.token) {
+            return;
+        }
+
+        try {
+            const res = await fetch("/api/users/me", {
+                headers: {
+                    "Authorization": "Bearer " + currentSession.token
+                }
+            });
+
+            if (!res.ok) {
+                window.AuthSession.clearAuthSession();
+                return;
+            }
+
+            const user = await res.json();
+            window.AuthSession.saveAuthSession({
+                token: currentSession.token,
+                user: user
+            }, {
+                rememberMe: currentSession.rememberMe,
+                issuedAt: currentSession.issuedAt,
+                expiresAt: currentSession.expiresAt
+            });
+
+            window.location.href = getRequestedRedirect(user.role || currentSession.role);
+        } catch (err) {
+            console.log("Session restore failed", err);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", redirectAuthenticatedUser);
+
     document.getElementById("loginForm").addEventListener("submit", async function(e){
 
 e.preventDefault();
 
+document.getElementById("loginError").style.display="none";
+
 const username = document.getElementById("username").value;
 const password = document.getElementById("password").value;
+const rememberMe = document.getElementById("checkbox0").checked;
+const submitButton = this.querySelector("button[type='submit']");
+
+submitButton.disabled = true;
+submitButton.textContent = "Logging in...";
 
 try{
 
@@ -320,38 +369,31 @@ const data = await res.json();
 
 if(res.ok){
 
-localStorage.setItem("token",data.token);
-localStorage.setItem("username",data.user.username);
-localStorage.setItem("role",data.user.role);
+window.AuthSession.saveAuthSession({
+token:data.token,
+user:data.user
+},{
+rememberMe: rememberMe,
+expiresAt: data.expiresAt
+});
 
-
-// redirect حسب role
-if(data.user.role === "supplier"){
-window.location.href="supplier.html";
-}
-
-else if(data.user.role === "importer"){
-window.location.href="importer.html";
-}
-
-else if(data.user.role === "admin"){
-window.location.href="admin.html";
-}
-
-else{
-window.location.href="shop.html";
-}
+window.location.href = getRequestedRedirect(data.user.role);
 
 }else{
 
-document.getElementById("loginError").style.display="block";
+showLoginError(data.message);
 
 }
 
 }catch(err){
 
 console.log(err);
-alert("Server error");
+showLoginError("Server error. Please try again.");
+
+}finally{
+
+submitButton.disabled = false;
+submitButton.textContent = "Log In";
 
 }
 

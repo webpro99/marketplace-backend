@@ -4,6 +4,11 @@
 const API_BASE = "http://72.60.45.156:5000/api/admin";
 const token = localStorage.getItem("token");
 const role = localStorage.getItem("role");
+const REQUIRED_SUPPLIER_DOCUMENT_TYPES = [
+  "business_license",
+  "company_registration",
+  "tax_certificate"
+];
 
 /* simple auth check */
 if(!token || role !== "admin"){
@@ -22,6 +27,113 @@ function escapeHtml(unsafe) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 }
+function formatDateTime(value){
+  if(!value) return "-";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString();
+}
+function formatDocumentType(type){
+  return String(type || "")
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, function(char){ return char.toUpperCase(); });
+}
+function getDocumentUrl(fileName, folder){
+  if(!fileName) return "";
+  return `/${folder}/${encodeURIComponent(fileName)}`;
+}
+function getImporterDocumentUrl(fileName){
+  if(!fileName) return "";
+  if(String(fileName).indexOf("/") !== -1){
+    return "/uploads/" + String(fileName).split("/").map(encodeURIComponent).join("/");
+  }
+  return "/uploads/" + encodeURIComponent(fileName);
+}
+function buildSupplierVerificationSummary(source, requiredTypes = REQUIRED_SUPPLIER_DOCUMENT_TYPES){
+  const required = Array.isArray(requiredTypes) && requiredTypes.length
+    ? requiredTypes.map(function(type){ return String(type || "").toLowerCase(); })
+    : REQUIRED_SUPPLIER_DOCUMENT_TYPES.slice();
+
+  if(Array.isArray(source)){
+    const byType = new Map();
+    source.forEach(function(doc){
+      const type = String(doc.type || "").toLowerCase();
+      if(type){
+        byType.set(type, doc);
+      }
+    });
+
+    const approved = required.filter(function(type){
+      const doc = byType.get(type);
+      return doc && doc.status === "approved";
+    }).length;
+    const pending = required.filter(function(type){
+      const doc = byType.get(type);
+      return doc && doc.status === "pending";
+    }).length;
+    const rejected = required.filter(function(type){
+      const doc = byType.get(type);
+      return doc && doc.status === "rejected";
+    }).length;
+    const missing = required.filter(function(type){
+      return !byType.has(type);
+    }).length;
+
+    return {
+      requiredCount: required.length,
+      uploadedDocs: byType.size,
+      approvedDocs: approved,
+      pendingDocs: pending,
+      rejectedDocs: rejected,
+      missingDocs: missing
+    };
+  }
+
+  const approved = Number(source.approvedDocs || 0);
+  const pending = Number(source.pendingDocs || 0);
+  const rejected = Number(source.rejectedDocs || 0);
+  const uploaded = Number(source.uploadedDocs || 0);
+  const requiredCount = required.length;
+  const missing = Math.max(requiredCount - uploaded, 0);
+
+  return {
+    requiredCount: requiredCount,
+    uploadedDocs: uploaded,
+    approvedDocs: approved,
+    pendingDocs: pending,
+    rejectedDocs: rejected,
+    missingDocs: missing
+  };
+}
+function getVerificationMeta(item, requiredTypes = REQUIRED_SUPPLIER_DOCUMENT_TYPES){
+  const summary = buildSupplierVerificationSummary(item, requiredTypes);
+  const rejected = summary.rejectedDocs;
+  const pending = summary.pendingDocs;
+  const approved = summary.approvedDocs;
+  const missing = summary.missingDocs;
+  const requiredCount = summary.requiredCount;
+
+  if(rejected > 0) return { label: "Rejected", className: "status-rejected" };
+  if(requiredCount > 0 && approved >= requiredCount) return { label: "Approved", className: "status-approved" };
+  if(pending > 0) return { label: "Pending Review", className: "status-pending" };
+  if(missing > 0 && approved > 0) return { label: "Missing Documents", className: "status-pending" };
+  if(summary.uploadedDocs > 0) return { label: "Pending Review", className: "status-pending" };
+  return { label: "No Uploads", className: "status-suspended" };
+}
+function getImporterVerificationMeta(importer){
+  const hasFile = Boolean(importer.business_license);
+  const hasLicense = Boolean(importer.importLicenseNumber);
+
+  if(importer.status === "active" && (hasFile || hasLicense)){
+    return { label: "Approved", className: "status-approved" };
+  }
+  if(importer.status === "suspended" && (hasFile || hasLicense)){
+    return { label: "Rejected", className: "status-rejected" };
+  }
+  if(hasFile || hasLicense || importer.companyName){
+    return { label: "Pending Review", className: "status-pending" };
+  }
+  return { label: "Incomplete", className: "status-suspended" };
+}
 
 /* ====== GLOBAL STATE FOR MODALS ====== */
 let selectedUserId = null;
@@ -32,6 +144,7 @@ let supplierAction = null;
 
 let importerActionId = null;
 let importerActionType = null;
+let reviewImporterId = null;
 
 /* ====== GENERIC FETCH WRAPPER (adds Authorization header) ====== */
 async function apiFetch(path, opts = {}){
@@ -95,28 +208,25 @@ async function loadSuppliers(){
     if(!tbody) return;
     tbody.innerHTML = "";
     suppliers.forEach(s => {
+      const verification = getVerificationMeta(s);
+      const summary = buildSupplierVerificationSummary(s);
+      const pendingDocs = Number(s.pendingDocs || 0);
       tbody.innerHTML += `
 <tr>
   <td>#SUP-${s.id}</td>
   <td>${escapeHtml(s.businessName || s.name)}</td>
   <td>${escapeHtml(s.name)}</td>
-  <td>${escapeHtml(s.productCategory || '-')}</td>
-  <td><span class="status-badge ${s.status === 'active' ? 'status-active' : s.status === 'pending' ? 'status-pending' : 'status-suspended'}">${escapeHtml(s.status || 'Active')}</span></td>
-  <td>${escapeHtml(s.rating || '-')}</td>
-  <td>
-    <button class="btn btn-sm btn-info" onclick="viewSupplier(${s.id})">View</button>
-    <button class="btn btn-sm btn-warning" onclick="editSupplier(${s.id})">Edit</button>
-    ${
-      s.status === "suspended"
-      ? `<button class="btn btn-sm btn-success" onclick="activateSupplier(${s.id})">Activate</button>`
-      : `<button class="btn btn-sm btn-danger" onclick="suspendSupplier(${s.id})">Suspend</button>`
-    }
+  <td>${summary.uploadedDocs}/${summary.requiredCount}${pendingDocs ? ` <small class="text-warning">(${pendingDocs} pending)</small>` : ""}</td>
+  <td><span class="status-badge ${verification.className}">${verification.label}</span></td>
+  <td class="text-nowrap">${formatDateTime(s.last_document_at)}</td>
+  <td class="approval-actions">
+    <button class="btn btn-sm btn-info" onclick="viewSupplier(${s.id})">Review</button>
   </td>
 </tr>
 `;
     });
     const nb = document.querySelector('.nav-link[data-section="suppliers"] .notification-badge');
-    if(nb) nb.innerText = suppliers.length;
+    if(nb) { const count = suppliers.filter(s => Number(s.pendingDocs || 0) > 0).length; nb.innerText = count; nb.style.display = count > 0 ? 'flex' : 'none'; }
   }catch(err){
     console.error("loadSuppliers error", err);
   }
@@ -132,30 +242,28 @@ async function loadImporters(){
     if(!tbody) return;
     tbody.innerHTML = "";
     importers.forEach(i => {
-      const statusBadge = i.status === "active"
-        ? `<span class="status-badge status-active">Active</span>`
-        : `<span class="status-badge status-suspended">Suspended</span>`;
-      const statusBtn = i.status === "active"
-        ? `<button class="btn btn-sm btn-danger" onclick="confirmImporterStatus(${i.id},'suspend')">Suspend</button>`
-        : `<button class="btn btn-sm btn-success" onclick="confirmImporterStatus(${i.id},'activate')">Activate</button>`;
+      const verification = getImporterVerificationMeta(i);
+      const fileLink = i.business_license
+        ? `<a href="${getImporterDocumentUrl(i.business_license)}" target="_blank">View file</a>`
+        : '<span class="text-muted">No file</span>';
       tbody.innerHTML += `
 <tr>
   <td>#IMP-${i.id}</td>
   <td>${escapeHtml(i.companyName || "-")}</td>
-  <td>${escapeHtml(i.countriesOfInterest || "-")}</td>
   <td>${escapeHtml(i.name || "-")}</td>
-  <td>${statusBadge}</td>
-  <td>${escapeHtml(i.totalBids || 0)}</td>
-  <td>
-    <button class="btn btn-sm btn-info" onclick="viewImporter(${i.id})">View</button>
-    <button class="btn btn-sm btn-warning" onclick="editImporter(${i.id})">Edit</button>
-    ${statusBtn}
+  <td>${escapeHtml(i.importLicenseNumber || "-")}</td>
+  <td>${fileLink}</td>
+  <td><span class="status-badge ${verification.className}">${verification.label}</span></td>
+  <td class="approval-actions">
+    <button class="btn btn-sm btn-info" onclick="viewImporter(${i.id})">Review</button>
+    <button class="btn btn-sm btn-success" onclick="approveImporterVerification(${i.id})">Approve</button>
+    <button class="btn btn-sm btn-danger" onclick="rejectImporterVerification(${i.id})">Reject</button>
   </td>
 </tr>
 `;
     });
     const nb = document.querySelector('.nav-link[data-section="importers"] .notification-badge');
-    if(nb) nb.innerText = importers.length;
+    if(nb) { const count = importers.filter(i => getImporterVerificationMeta(i).label === "Pending Review").length; nb.innerText = count; nb.style.display = count > 0 ? 'flex' : 'none'; }
   }catch(err){
     console.error("loadImporters error", err);
   }
@@ -261,10 +369,10 @@ async function loadOrders(){
     orders.forEach(o => {
       tbody.innerHTML += `
 <tr>
-  <td>#ORD-${o.id}</td>
+  <td>${escapeHtml(o.order_ref || ('ORD-' + o.id))}</td>
   <td>${escapeHtml(o.buyer_name || o.buyer_id)}</td>
   <td>${escapeHtml(o.seller_name || o.seller_id)}</td>
-  <td>${escapeHtml(o.product_title || o.product_id)}</td>
+  <td>${escapeHtml(o.product_title || o.product_id)}<br><small class="text-muted text-uppercase">${escapeHtml(o.order_source || 'order')}</small></td>
   <td>${escapeHtml(o.quantity)}</td>
   <td>$${formatCurrency(o.unit_price)}</td>
   <td>$${formatCurrency(o.amount)}</td>
@@ -370,17 +478,120 @@ async function handleStatusModalConfirm(){
 /* ====== SUPPLIER VIEW/EDIT/SUSPEND/ACTIVATE ====== */
 async function viewSupplier(id){
   try{
-    const res = await apiFetch(`/suppliers/${id}`);
-    if(!res.ok){ alert("Failed to load supplier"); return; }
-    const supplier = await res.json();
-    document.getElementById("viewSupplierName").value = supplier.name || "";
-    document.getElementById("viewSupplierEmail").value = supplier.email || "";
-    document.getElementById("viewSupplierBusiness").value = supplier.businessName || "";
-    document.getElementById("viewSupplierCategory").value = supplier.productCategory || "";
-    document.getElementById("viewSupplierStatus").value = supplier.status || "";
+    const res = await apiFetch(`/suppliers/${id}/documents`);
+    if(!res.ok){ alert("Failed to load supplier documents"); return; }
+    const data = await res.json();
+    const supplier = data.supplier || {};
+    const documents = data.documents || [];
+    const requiredTypes = Array.isArray(data.requiredTypes) && data.requiredTypes.length
+      ? data.requiredTypes
+      : REQUIRED_SUPPLIER_DOCUMENT_TYPES;
+    const summary = getVerificationMeta(documents, requiredTypes);
+    const documentsByType = new Map();
+    documents.forEach(function(doc){
+      documentsByType.set(String(doc.type || "").toLowerCase(), doc);
+    });
+
+    const nameEl = document.getElementById("viewSupplierName");
+    const emailEl = document.getElementById("viewSupplierEmail");
+    const businessEl = document.getElementById("viewSupplierBusiness");
+    const statusEl = document.getElementById("viewSupplierStatus");
+    const tbody = document.getElementById("supplierDocumentsTableBody");
+
+    if(nameEl) nameEl.textContent = supplier.name || "-";
+    if(emailEl) emailEl.textContent = supplier.email || "-";
+    if(businessEl) businessEl.textContent = supplier.businessName || supplier.name || "-";
+    if(statusEl){
+      statusEl.className = `status-badge ${summary.className}`;
+      statusEl.textContent = summary.label;
+    }
+    if(tbody){
+      tbody.innerHTML = requiredTypes.map(function(type){
+        const doc = documentsByType.get(String(type || "").toLowerCase());
+        if(!doc){
+          return `
+<tr>
+  <td>${escapeHtml(formatDocumentType(type))}</td>
+  <td><span class="text-muted">Not uploaded yet</span></td>
+  <td><span class="status-badge status-pending">missing</span></td>
+  <td>-</td>
+  <td><span class="text-muted">Waiting for supplier upload</span></td>
+</tr>
+`;
+        }
+
+        const fileLink = doc.file
+          ? `<a href="${getDocumentUrl(doc.file, "uploads/supplier-documents")}" target="_blank">Open file</a>`
+          : '<span class="text-muted">No file</span>';
+        const statusClass = doc.status === "approved"
+          ? "status-approved"
+          : doc.status === "rejected"
+            ? "status-rejected"
+            : "status-pending";
+        return `
+<tr>
+  <td>${escapeHtml(formatDocumentType(doc.type))}</td>
+  <td>${fileLink}</td>
+  <td><span class="status-badge ${statusClass}">${escapeHtml(doc.status || "pending")}</span></td>
+  <td>${formatDateTime(doc.created_at)}</td>
+  <td>
+    <button class="btn btn-sm btn-success" onclick="updateSupplierDocumentStatus(${supplier.id}, ${doc.id}, 'approved')">Approve</button>
+    <button class="btn btn-sm btn-danger" onclick="updateSupplierDocumentStatus(${supplier.id}, ${doc.id}, 'rejected')">Reject</button>
+  </td>
+</tr>
+`;
+      }).join("");
+    }
     $("#viewSupplierModal").modal("show");
   }catch(err){
     console.log(err);
+  }
+}
+
+async function updateSupplierDocumentStatus(supplierId, documentId, status){
+  try{
+    const res = await apiFetch(`/suppliers/${supplierId}/documents/${documentId}/status`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    });
+    if(!res.ok){
+      const txt = await res.text().catch(()=>"");
+      alert(txt || "Failed to update document status");
+      return;
+    }
+    await viewSupplier(supplierId);
+    await loadSuppliers();
+  }catch(err){
+    console.error("updateSupplierDocumentStatus error", err);
+  }
+}
+
+async function bulkUpdateSupplierDocuments(supplierId, status){
+  try{
+    const res = await apiFetch(`/suppliers/${supplierId}/documents`);
+    if(!res.ok){ alert("Failed to load supplier documents"); return; }
+    const data = await res.json();
+    const pendingDocs = (data.documents || []).filter(doc => doc.status === "pending");
+    if(!pendingDocs.length){
+      alert("No pending documents for this supplier.");
+      return;
+    }
+
+    for(const doc of pendingDocs){
+      await apiFetch(`/suppliers/${supplierId}/documents/${doc.id}/status`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status })
+      });
+    }
+
+    await loadSuppliers();
+    if($("#viewSupplierModal").hasClass("show")){
+      await viewSupplier(supplierId);
+    }
+  }catch(err){
+    console.error("bulkUpdateSupplierDocuments error", err);
   }
 }
 
@@ -466,14 +677,48 @@ async function viewImporter(id){
     const res = await apiFetch(`/importers/${id}`);
     if(!res.ok){ alert("Failed to load importer"); return; }
     const importer = await res.json();
+    reviewImporterId = id;
     document.getElementById("viewImporterName").value = importer.name || "";
     document.getElementById("viewImporterEmail").value = importer.email || "";
     document.getElementById("viewImporterCompany").value = importer.companyName || "";
     document.getElementById("viewImporterCountry").value = importer.countriesOfInterest || "";
-    document.getElementById("viewImporterStatus").value = importer.status || "";
+    document.getElementById("viewImporterLicense").value = importer.importLicenseNumber || "";
+    document.getElementById("viewImporterStatus").value = getImporterVerificationMeta(importer).label;
+    const fileWrap = document.getElementById("viewImporterFileWrap");
+    if(fileWrap){
+      fileWrap.innerHTML = importer.business_license
+        ? `<a href="${getImporterDocumentUrl(importer.business_license)}" target="_blank">Open uploaded file</a>`
+        : '<span class="text-muted">No file uploaded</span>';
+    }
     $("#viewImporterModal").modal("show");
   }catch(err){
     console.log(err);
+  }
+}
+
+async function approveImporterVerification(id){
+  try{
+    const res = await apiFetch(`/importers/${id}/activate`, { method: "PUT" });
+    if(!res.ok){ alert("Failed to approve importer"); return; }
+    await loadImporters();
+    if(reviewImporterId === id && $("#viewImporterModal").hasClass("show")){
+      await viewImporter(id);
+    }
+  }catch(err){
+    console.error("approveImporterVerification error", err);
+  }
+}
+
+async function rejectImporterVerification(id){
+  try{
+    const res = await apiFetch(`/importers/${id}/suspend`, { method: "PUT" });
+    if(!res.ok){ alert("Failed to reject importer"); return; }
+    await loadImporters();
+    if(reviewImporterId === id && $("#viewImporterModal").hasClass("show")){
+      await viewImporter(id);
+    }
+  }catch(err){
+    console.error("rejectImporterVerification error", err);
   }
 }
 
@@ -642,6 +887,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const approveImporterBtn = document.getElementById("approveImporterBtn");
+  if(approveImporterBtn){
+    approveImporterBtn.addEventListener("click", function(){
+      if(reviewImporterId) approveImporterVerification(reviewImporterId);
+    });
+  }
+
+  const rejectImporterBtn = document.getElementById("rejectImporterBtn");
+  if(rejectImporterBtn){
+    rejectImporterBtn.addEventListener("click", function(){
+      if(reviewImporterId) rejectImporterVerification(reviewImporterId);
+    });
+  }
+
   // initial loads
   initializeAdminDashboard();
 });
@@ -658,9 +917,9 @@ function initializeAdminDashboard(){
 
 /* ====== LOGOUT ====== */
 function logout(){
-  localStorage.removeItem("token");
-  localStorage.removeItem("username");
-  localStorage.removeItem("role");
+  ["authSession", "token", "username", "role", "user"].forEach(function(key){
+    localStorage.removeItem(key);
+  });
   window.location.href = "login.html";
 }
 
