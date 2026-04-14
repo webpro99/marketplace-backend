@@ -39,12 +39,33 @@ app.use("/api/watchlist", watchlistRoutes);
 app.use("/api/quotes", quotesRoutes);
 app.use("/api/invoices", invoicesRoutes);
 app.use("/api/users", usersRoutes);
-const supplierProducts = require("./routes/supplier/products");
-const supplierAuctions = require("./routes/supplier/auctions");
-const supplierProfile = require("./routes/supplier/profile");
-app.use("/api/supplier/products", supplierProducts);
-app.use("/api/supplier/auctions", supplierAuctions);
-app.use("/api/supplier/profile", supplierProfile);
+const supplierProducts  = require("./routes/supplier/products");
+const supplierAuctions  = require("./routes/supplier/auctions");
+const supplierProfile   = require("./routes/supplier/profile");
+const supplierAnalytics = require("./routes/supplier/analytics");
+const supplierRatings   = require("./routes/supplier/ratings");
+app.use("/api/supplier/products",  supplierProducts);
+app.use("/api/supplier/auctions",  supplierAuctions);
+app.use("/api/supplier/profile",   supplierProfile);
+app.use("/api/supplier/analytics", supplierAnalytics);
+app.use("/api/supplier/ratings",   supplierRatings);
+
+// Admin analytics
+const analyticsRoutes = require("./routes/analytics");
+app.use("/api/admin/analytics", analyticsRoutes);
+
+// Chat
+const chatRoutes = require("./routes/chat");
+app.use("/api/chat", chatRoutes);
+
+// Importer
+const importerSuppliers = require("./routes/importer/suppliers");
+const importerTracking  = require("./routes/importer/tracking");
+const importerProfile   = require("./routes/importer/profile");
+app.use("/api/importer/suppliers", importerSuppliers);
+app.use("/api/importer/tracking",  importerTracking);
+app.use("/api/importer/profile",   importerProfile);
+
 app.use("/uploads", express.static("uploads"));
 // ==============================
 // HOME PAGE

@@ -37,9 +37,11 @@
                     <a class="nav-link" href="#" data-section="quote-requests"><i class="fa fa-file-contract"></i> Quote Requests</a>
                     <a class="nav-link" href="#" data-section="watchlist"><i class="fa fa-eye"></i> Watchlist</a>
                     <a class="nav-link" href="#" data-section="order-tracking"><i class="fa fa-map-marker"></i> Order Tracking</a>
+                    <a class="nav-link" href="#" data-section="supplier-network"><i class="fa fa-building"></i> Supplier Network</a>
+                    <a class="nav-link" href="#" data-section="importer-chat"><i class="fa fa-comments"></i> Price Negotiations</a>
                     <a class="nav-link" href="#" data-section="invoices"><i class="fa fa-file-invoice"></i> Invoices</a>
                     <a class="nav-link" href="#" data-section="profile"><i class="fa fa-user"></i> Profile & Verification</a>
-                    <a class="nav-link" href="/auction.html"><i class="fa fa-arrow-left"></i> Back to Public Auctions</a>
+                    <a class="nav-link" href="index.html" id="backToHomeLink"><i class="fa fa-arrow-left"></i> Back to Homepage</a>
                     <a class="nav-link" href="#" onclick="logout()"><i class="fa fa-sign-out"></i> Logout</a>
                 </nav>
             </div>
@@ -75,9 +77,9 @@
                     <div class="dashboard-card"><div class="table-responsive" id="myBidsTable"></div></div>
                 </div>
 
-                <!-- Won Auctions Section (derived from orders delivered) -->
+                <!-- Won Auctions Section (derived from auction-backed orders) -->
                 <div id="won-auctions" class="section-content">
-                    <h3 class="mb-4">Won Auctions (completed orders)</h3>
+                    <h3 class="mb-4">Won Auctions Orders</h3>
                     <div class="dashboard-card"><div class="table-responsive" id="wonAuctionsTable"></div></div>
                 </div>
 
@@ -96,12 +98,76 @@
                     <div class="row" id="watchlistGrid"></div>
                 </div>
 
-                <!-- Order Tracking Section -->
+                <!-- Order Tracking Section (Enhanced) -->
                 <div id="order-tracking" class="section-content">
                     <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h3>Order Tracking</h3>
+                        <h3><i class="fa fa-map-marker"></i> Order Tracking & Quality Assurance</h3>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="loadEnhancedTracking()">
+                          <i class="fa fa-refresh"></i> Refresh
+                        </button>
                     </div>
-                    <div class="dashboard-card" id="orderTrackingList"></div>
+                    <div id="enhancedTrackingList"></div>
+                </div>
+
+                <!-- Supplier Network Section -->
+                <div id="supplier-network" class="section-content">
+                  <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3><i class="fa fa-building"></i> Supplier Network</h3>
+                    <div class="d-flex">
+                      <input id="supplierSearchInput" type="text" class="form-control form-control-sm mr-2" placeholder="Search suppliers…">
+                      <select id="supplierCategoryFilter" class="form-control form-control-sm mr-2" style="width:160px;">
+                        <option value="">All Categories</option>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="grains">Grains</option>
+                      </select>
+                      <button class="btn btn-primary btn-sm" onclick="loadSupplierNetwork()"><i class="fa fa-search"></i></button>
+                    </div>
+                  </div>
+                  <div class="row" id="supplierNetworkGrid"></div>
+                </div>
+
+                <!-- Negotiation Section -->
+                <div id="importer-chat" class="section-content">
+                  <h3 class="mb-4"><i class="fa fa-comments"></i> Price Negotiations with Suppliers</h3>
+                  <div class="row">
+                    <div class="col-md-4">
+                      <div class="dashboard-card" style="min-height:500px;">
+                        <h6>Negotiation Threads</h6>
+                        <div id="importerConvoList" class="list-group list-group-flush"></div>
+                      </div>
+                    </div>
+                    <div class="col-md-8">
+                      <div class="dashboard-card" style="min-height:500px;display:flex;flex-direction:column;">
+                        <div id="importerChatHeader" style="border-bottom:1px solid #eee;padding-bottom:8px;margin-bottom:10px;">
+                          <span class="text-muted">Select a supplier to exchange structured commercial offers</span>
+                        </div>
+                        <div class="alert alert-warning py-2 small">
+                          Free-form chat is disabled. Submit a price offer and wait for accept or reject from the supplier.
+                        </div>
+                        <div id="importerChatMessages" style="flex:1;overflow-y:auto;max-height:380px;padding:8px;"></div>
+                        <div class="input-group mt-2" id="importerChatInput" style="display:none;">
+                          <div class="w-100">
+                            <div class="form-row">
+                              <div class="form-group col-md-4">
+                                <label class="small mb-1">Offer Price ($/kg)</label>
+                                <input type="number" id="importerOfferPrice" class="form-control" min="0.01" step="0.01">
+                              </div>
+                              <div class="form-group col-md-4">
+                                <label class="small mb-1">Quantity (kg)</label>
+                                <input type="number" id="importerOfferQuantity" class="form-control" min="1" step="1">
+                              </div>
+                              <div class="form-group col-md-4">
+                                <label class="small mb-1">Commercial Note</label>
+                                <input type="text" id="importerOfferNote" class="form-control" placeholder="Packaging, delivery, MOQ...">
+                              </div>
+                            </div>
+                            <button class="btn btn-success btn-block" onclick="importerSendOffer()"><i class="fa fa-paper-plane"></i> Send Offer</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Invoices Section -->
@@ -132,17 +198,21 @@
     <div class="modal fade" id="newQuoteModal" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">New Quote Request</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div><div class="modal-body" id="newQuoteModalContent"></div></div></div></div>
     <!-- Generic App Modal -->
 <div class="modal fade" id="appModal" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="appModalTitle"></h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          &times;
-        </button>
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content app-feedback-modal importer-feedback-modal" id="appModalContent">
+      <div class="modal-body">
+        <div class="app-feedback-layout">
+          <div class="app-feedback-icon is-info" id="appModalIcon">
+            <i class="fa fa-info" id="appModalIconSymbol"></i>
+          </div>
+          <div class="app-feedback-copy">
+            <h5 class="mb-2" id="appModalTitle">Notice</h5>
+            <div id="appModalBody" class="text-muted"></div>
+          </div>
+        </div>
       </div>
-      <div class="modal-body" id="appModalBody"></div>
-      <div class="modal-footer" id="appModalFooter">
-        <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+      <div class="modal-footer border-0 pt-0" id="appModalFooter">
+        <button type="button" class="btn btn-app-feedback-close btn-sm" data-dismiss="modal">Close</button>
       </div>
     </div>
   </div>
@@ -225,6 +295,7 @@
     <script type="text/javascript" src="assets/js/jquery-migrate.js"></script>
     <script type="text/javascript" src="assets/packages/bootstrap/libraries/popper.js"></script>
     <script type="text/javascript" src="assets/packages/bootstrap/bootstrap.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script type="text/javascript" src="assets/js/importer.js"></script>
 
 </body>

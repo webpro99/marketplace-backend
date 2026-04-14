@@ -6,6 +6,7 @@ const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
 const supplierAuth = require('../../middleware/supplierAuth');
+const { requireVerifiedSupplier } = require('../../lib/supplier-verification');
 
 const query = util.promisify(db.query).bind(db);
 
@@ -22,6 +23,27 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({ storage });
+
+function parseListInput(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value.map(v => String(v).trim()).filter(Boolean);
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.map(v => String(v).trim()).filter(Boolean) : [];
+  } catch {
+    return String(value).split(',').map(v => v.trim()).filter(Boolean);
+  }
+}
+
+function parseStoredList(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {}
+  return String(value).split(',').map(v => v.trim()).filter(Boolean);
+}
 
 router.get('/', supplierAuth, async (req, res) => {
   try {
@@ -52,14 +74,10 @@ router.get('/', supplierAuth, async (req, res) => {
     const rows = await query(sql, params);
 
     rows.forEach(p => {
-      if (p.certifications) {
-        try { p.certifications = JSON.parse(p.certifications); }
-        catch { p.certifications = []; }
-      }
-      if (p.images) {
-        try { p.images = JSON.parse(p.images); }
-        catch { p.images = []; }
-      }
+      p.certifications = parseStoredList(p.certifications);
+      p.images = parseStoredList(p.images);
+      if (!p.min_price && p.price != null) p.min_price = p.price;
+      if (!p.max_price && p.price != null) p.max_price = p.price;
     });
 
     res.json(rows);
@@ -72,23 +90,16 @@ router.get('/', supplierAuth, async (req, res) => {
 router.post('/', supplierAuth, upload.array('images', 10), async (req, res) => {
   try {
     const supplierId = req.user.id;
+    await requireVerifiedSupplier(query, supplierId);
     const body = req.body || {};
 
-    let certifications = [];
-    if (body.certifications) {
-      if (Array.isArray(body.certifications)) certifications = body.certifications;
-      else certifications = String(body.certifications).split(',').map(s => s.trim()).filter(Boolean);
-    }
+    const certifications = parseListInput(body.certifications);
 
     let images = [];
     if (req.files && req.files.length) {
       images = req.files.map(f => f.filename);
     } else if (body.images) {
-      try {
-        images = JSON.parse(body.images);
-      } catch {
-        images = String(body.images).split(',').map(s => s.trim()).filter(Boolean);
-      }
+      images = parseListInput(body.images);
     }
 
     const title = body.title;
@@ -103,37 +114,39 @@ router.post('/', supplierAuth, upload.array('images', 10), async (req, res) => {
     const packaging = body.packaging || '';
     const storage = body.storage || '';
     const additional_notes = body.additional_notes || '';
+    const price = max_price || min_price || 0;
+    const primaryImage = images[0] || null;
 
     if (!title) return res.status(400).json({ message: 'title required' });
 
     const sql = `INSERT INTO products
-    (supplier_id,title,description,category,min_order,lead_time,stock,
-    min_price,max_price,certifications,grade,packaging,storage,additional_notes,images,status,created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'active',NOW())`;
+    (supplier_id,title,description,price,category,certifications,status,images,image,min_order,lead_time,stock,grade,packaging,storage,additional_notes,created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NOW())`;
 
     await query(sql, [
       supplierId,
       title,
       description,
-      category,
-      min_order,
-      lead_time,
+      price,
+      category || null,
+      certifications.join(','),
+      'pending',
+      JSON.stringify(images),
+      primaryImage,
+      min_order || 1,
+      lead_time || 0,
       stock,
-      min_price,
-      max_price,
-      JSON.stringify(certifications),
-      grade,
-      packaging,
-      storage,
-      additional_notes,
-      JSON.stringify(images)
+      grade || null,
+      packaging || null,
+      storage || null,
+      additional_notes || null
     ]);
 
     res.json({ message: 'product created' });
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'server error' });
+    res.status(err.statusCode || 500).json({ message: err.message || 'server error' });
   }
 });
 
@@ -151,15 +164,10 @@ router.get('/:id', supplierAuth, async (req, res) => {
 
     const p = rows[0];
 
-    if (p.certifications) {
-      try { p.certifications = JSON.parse(p.certifications); }
-      catch { p.certifications = []; }
-    }
-
-    if (p.images) {
-      try { p.images = JSON.parse(p.images); }
-      catch { p.images = []; }
-    }
+    p.certifications = parseStoredList(p.certifications);
+    p.images = parseStoredList(p.images);
+    if (!p.min_price && p.price != null) p.min_price = p.price;
+    if (!p.max_price && p.price != null) p.max_price = p.price;
 
     res.json(p);
 
@@ -173,43 +181,86 @@ router.put('/:id', supplierAuth, async (req, res) => {
   try {
     const supplierId = req.user.id;
     const id = req.params.id;
-
+    const body = req.body || {};
     const fields = [];
     const params = [];
 
-    const allowed = [
-      'title','description','category','min_order','lead_time','stock',
-      'min_price','max_price','certifications','grade','packaging',
-      'storage','additional_notes','images','status'
-    ];
+    if (body.title !== undefined) {
+      fields.push('title = ?');
+      params.push(body.title);
+    }
+    if (body.description !== undefined) {
+      fields.push('description = ?');
+      params.push(body.description);
+    }
+    if (body.category !== undefined) {
+      fields.push('category = ?');
+      params.push(body.category);
+    }
+    if (body.min_order !== undefined) {
+      fields.push('min_order = ?');
+      params.push(parseInt(body.min_order, 10) || 1);
+    }
+    if (body.lead_time !== undefined) {
+      fields.push('lead_time = ?');
+      params.push(parseInt(body.lead_time, 10) || 0);
+    }
+    if (body.stock !== undefined) {
+      fields.push('stock = ?');
+      params.push(parseInt(body.stock, 10) || 0);
+    }
 
-    allowed.forEach(k => {
-      if (req.body[k] !== undefined) {
-        if (k === 'certifications' || k === 'images') {
-          fields.push(`${k} = ?`);
-          params.push(JSON.stringify(req.body[k]));
-        } else {
-          fields.push(`${k} = ?`);
-          params.push(req.body[k]);
-        }
-      }
-    });
+    const nextPrice = body.max_price ?? body.min_price ?? body.price;
+    if (nextPrice !== undefined) {
+      fields.push('price = ?');
+      params.push(parseFloat(nextPrice) || 0);
+    }
+
+    if (body.certifications !== undefined) {
+      fields.push('certifications = ?');
+      params.push(parseListInput(body.certifications).join(','));
+    }
+    if (body.grade !== undefined) {
+      fields.push('grade = ?');
+      params.push(body.grade || null);
+    }
+    if (body.packaging !== undefined) {
+      fields.push('packaging = ?');
+      params.push(body.packaging || null);
+    }
+    if (body.storage !== undefined) {
+      fields.push('storage = ?');
+      params.push(body.storage || null);
+    }
+    if (body.additional_notes !== undefined) {
+      fields.push('additional_notes = ?');
+      params.push(body.additional_notes || null);
+    }
+    if (body.images !== undefined) {
+      const imageList = parseListInput(body.images);
+      fields.push('images = ?');
+      params.push(JSON.stringify(imageList));
+      fields.push('image = ?');
+      params.push(imageList[0] || null);
+    }
+    if (body.status !== undefined) {
+      fields.push('status = ?');
+      params.push(body.status || 'pending');
+    }
 
     if (fields.length === 0) {
       return res.status(400).json({ message: 'no fields to update' });
     }
 
     params.push(id, supplierId);
-
     const sql = `UPDATE products SET ${fields.join(', ')} WHERE id = ? AND supplier_id = ?`;
-
     await query(sql, params);
 
     res.json({ message: 'product updated' });
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'server error' });
+    res.status(500).json({ message: err.message || 'server error' });
   }
 });
 

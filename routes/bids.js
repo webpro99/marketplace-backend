@@ -4,9 +4,11 @@ const db = require('../config/db');
 const util = require('util');
 const query = util.promisify(db.query).bind(db);
 const verifyToken = require('../middleware/auth');
+const { finalizeExpiredAuctions } = require('../lib/order-workflow');
 
 router.get('/mine', verifyToken, async (req, res) => {
   try{
+    await finalizeExpiredAuctions(query);
     const userId = req.user.id;
     const sql = `
       SELECT b.*, a.end_time, a.current_price, p.title as product_title, a.quantity

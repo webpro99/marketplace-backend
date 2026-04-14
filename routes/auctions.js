@@ -4,26 +4,42 @@ const router = express.Router();
 const db = require("../config/db");
 const util = require("util");
 const query = util.promisify(db.query).bind(db);
+const { finalizeExpiredAuctions } = require("../lib/order-workflow");
 
 const verifyToken = require("../middleware/auth");  
-// GET /api/auctions  -> list live auctions with product + supplier
-router.get("/", verifyToken, async (req, res) => {
+// GET /api/auctions  -> public list of live auctions with product + supplier
+router.get("/", async (req, res) => {
   try {
+    await finalizeExpiredAuctions(query);
     const sql = `
       SELECT 
         a.id,
         a.product_id,
         COALESCE(p.title, 'Untitled') AS title,
+        p.category,
+        p.images,
+        p.certifications,
         a.quantity,
         a.current_price,
         a.start_price,
         a.min_increment,
         a.end_time,
-        u.businessName as supplier
+        u.businessName as supplier,
+        (
+          SELECT COUNT(*)
+          FROM bids b
+          WHERE b.auction_id = a.id
+        ) AS bid_count,
+        (
+          SELECT COUNT(DISTINCT b.user_id)
+          FROM bids b
+          WHERE b.auction_id = a.id
+        ) AS bidder_count
       FROM auctions a
       LEFT JOIN products p ON a.product_id = p.id
       LEFT JOIN users u ON a.supplier_id = u.id
       WHERE a.status = 'live'
+        AND a.end_time > NOW()
       ORDER BY a.end_time ASC
     `;
     const auctions = await query(sql);
@@ -34,9 +50,10 @@ router.get("/", verifyToken, async (req, res) => {
   }
 });
 
-// GET /api/auctions/:id -> auction details + recent bids
-router.get("/:id", verifyToken, async (req, res) => {
+// GET /api/auctions/:id -> public auction details + recent bids
+router.get("/:id", async (req, res) => {
   try {
+    await finalizeExpiredAuctions(query);
     const auctionId = req.params.id;
 
     const [auction] = await query(`
@@ -44,12 +61,26 @@ router.get("/:id", verifyToken, async (req, res) => {
         a.id,
         a.product_id,
         COALESCE(p.title,'Untitled') AS title,
+        p.category,
+        p.images,
+        p.certifications,
+        p.description,
         a.quantity,
         a.current_price,
         a.start_price,
         a.min_increment,
         a.end_time,
-        u.businessName as supplier
+        u.businessName as supplier,
+        (
+          SELECT COUNT(*)
+          FROM bids b
+          WHERE b.auction_id = a.id
+        ) AS bid_count,
+        (
+          SELECT COUNT(DISTINCT b.user_id)
+          FROM bids b
+          WHERE b.auction_id = a.id
+        ) AS bidder_count
       FROM auctions a
       LEFT JOIN products p ON a.product_id = p.id
       LEFT JOIN users u ON a.supplier_id = u.id
@@ -81,6 +112,7 @@ router.get("/:id", verifyToken, async (req, res) => {
 // POST /api/auctions/bid -> place bid
 router.post("/bid", verifyToken, async (req, res) => {
   try {
+    await finalizeExpiredAuctions(query);
     const { auction_id, bid_amount } = req.body;
     const user_id = req.user.id;
 
@@ -88,6 +120,12 @@ router.post("/bid", verifyToken, async (req, res) => {
 
     const [auction] = await query("SELECT * FROM auctions WHERE id = ? LIMIT 1", [auction_id]);
     if (!auction) return res.status(404).json({ message: "auction not found" });
+    if (String(auction.status || '').toLowerCase() !== 'live') {
+      return res.status(400).json({ message: "auction is not open for bidding" });
+    }
+    if (auction.end_time && new Date(auction.end_time).getTime() <= Date.now()) {
+      return res.status(400).json({ message: "auction has already ended" });
+    }
 
     const currentPrice = parseFloat(auction.current_price || auction.start_price || 0);
 

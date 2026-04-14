@@ -5,9 +5,20 @@ const util = require('util');
 const query = util.promisify(db.query).bind(db);
 const verifyToken = require('../middleware/auth');
 
+function ensureImporter(req, res) {
+  const role = String(req.user && req.user.role || '').toLowerCase();
+  if (role === 'importer' || role === 'buyer-importer' || role === 'importer_role') {
+    return true;
+  }
+
+  res.status(403).json({ message: 'Quotes are available for importer accounts only' });
+  return false;
+}
+
 // GET /api/quotes/mine – retrieve all quotes for the logged-in user
 router.get('/mine', verifyToken, async (req, res) => {
   try {
+    if (!ensureImporter(req, res)) return;
     const userId = req.user.id;
     const sql = `SELECT * FROM quotes WHERE user_id = ? ORDER BY created_at DESC`;
     const rows = await query(sql, [userId]);
@@ -21,6 +32,7 @@ router.get('/mine', verifyToken, async (req, res) => {
 // POST /api/quotes – create a new quote request
 router.post('/', verifyToken, async (req, res) => {
   try {
+    if (!ensureImporter(req, res)) return;
     const userId = req.user.id;
     const {
       auction_id,

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Tradcod | Auction Details</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic" rel="stylesheet">
+  <link href="assets/fonts/font-awesome/font-awesome.css" rel="stylesheet" type="text/css">
+  <link rel="stylesheet" href="assets/packages/bootstrap/bootstrap.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(39, 174, 96, 0.12), transparent 28%),
+        linear-gradient(180deg, #f8faf8 0%, #eef3f1 100%);
+    }
+    .auction-hero {
+      background:
+        linear-gradient(rgba(22, 52, 41, 0.72), rgba(22, 52, 41, 0.72)),
+        url('assets/img/bg-header.jpg') center/cover no-repeat;
+      color: #fff;
+      padding: 90px 0 70px;
+    }
+    .auction-hero .eyebrow {
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      opacity: 0.82;
+    }
+    .auction-hero .hero-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 12px 0;
+    }
+    .auction-shell {
+      margin-top: -42px;
+      padding-bottom: 50px;
+    }
+    .surface-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 22px 60px rgba(28, 54, 44, 0.10);
+      border: 1px solid rgba(34, 68, 56, 0.06);
+    }
+    .auction-image-main {
+      width: 100%;
+      height: 420px;
+      object-fit: cover;
+      border-radius: 18px;
+      background: #f3f5f4;
+    }
+    .thumb-strip {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .thumb-strip img {
+      width: 86px;
+      height: 86px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    .thumb-strip img:hover,
+    .thumb-strip img.active {
+      transform: translateY(-2px);
+      border-color: #27ae60;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .metric-box {
+      background: #f6faf7;
+      border: 1px solid #e2ebe6;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .metric-label {
+      color: #718276;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .metric-value {
+      color: #18352a;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .price-panel {
+      background: linear-gradient(135deg, #1f8a52 0%, #1b6a75 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .current-price {
+      font-size: 2.3rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .muted-on-dark {
+      color: rgba(255,255,255,0.76);
+    }
+    .cert-badge {
+      display: inline-block;
+      margin: 0 8px 8px 0;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #ebf7ef;
+      color: #1d7a47;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .bid-card {
+      border: 1px solid #e4ece8;
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: #fbfdfc;
+      margin-bottom: 12px;
+    }
+    .bid-card strong {
+      color: #173229;
+    }
+    .timeline-label {
+      color: #6f7d76;
+      font-size: 0.9rem;
+    }
+    .auction-actions .btn {
+      border-radius: 12px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+      font-weight: 700;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 7px 14px;
+      background: #fff3cd;
+      color: #8a6500;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .status-pill.live {
+      background: #e8f7ef;
+      color: #1f7a49;
+    }
+    .page-loader,
+    .page-error {
+      padding: 60px 20px;
+      text-align: center;
+    }
+    @media (max-width: 991px) {
+      .auction-hero {
+        padding-top: 70px;
+      }
+      .auction-image-main {
+        height: 300px;
+      }
+    }
+    @media (max-width: 767px) {
+      .auction-hero .hero-title {
+        font-size: 1.9rem;
+      }
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+      .auction-shell {
+        margin-top: -24px;
+      }
+      .surface-card {
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header"></div>
+
+  <section class="auction-hero">
+    <div class="container">
+      <div class="eyebrow">Live B2B Auction</div>
+      <h1 class="hero-title" id="heroTitle">Auction Details</h1>
+      <p class="lead mb-0" id="heroSubtitle">Inspect product data, bid activity, and place your next move from one page.</p>
+    </div>
+  </section>
+
+  <main class="auction-shell">
+    <div class="container">
+      <div id="auctionDetailsRoot" class="surface-card p-4 p-lg-5">
+        <div class="page-loader">
+          <i class="fa fa-spinner fa-spin"></i> Loading auction details...
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-4 bg-white border-top">
+    <div class="container text-center">
+      <small>&copy; 2026 Freshcery | Agricultural Marketplace</small>
+    </div>
+  </footer>
+
+  <script src="assets/js/jquery.js"></script>
+  <script src="assets/js/jquery-migrate.js"></script>
+  <script src="assets/packages/bootstrap/libraries/popper.js"></script>
+  <script src="assets/packages/bootstrap/bootstrap.js"></script>
+  <script src="assets/js/auth-session.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/auction-details.js"></script>
+</body>
+</html>

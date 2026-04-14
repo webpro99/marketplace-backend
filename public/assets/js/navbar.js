@@ -5,6 +5,17 @@ function safeEl(id){ return document.getElementById(id); }
 function show(el){ if(!el) return; el.classList.remove('d-none'); }
 function hide(el){ if(!el) return; el.classList.add('d-none'); }
 
+function clearStoredAuth(){
+  if (window.AuthSession && typeof window.AuthSession.clearAuthSession === 'function') {
+    window.AuthSession.clearAuthSession();
+    return;
+  }
+
+  ['authSession', 'token', 'username', 'role', 'user'].forEach(function(key){
+    localStorage.removeItem(key);
+  });
+}
+
 
 // load user info and render navbar
 async function loadNavbarUser(){
@@ -43,7 +54,7 @@ async function loadNavbarUser(){
 
     if (!res.ok) {
       // token invalid -> treat as guest
-      localStorage.removeItem('token');
+      clearStoredAuth();
       if (userNameEl) userNameEl.innerText = 'Guest';
       hide(importerLink); hide(supplierLink); hide(profileLink); hide(divider); hide(logoutBtn);
       show(loginLink); if (registerLink) show(registerLink);
@@ -100,10 +111,7 @@ async function loadNavbarUser(){
 // logout: clear token and redirect (or reload)
 function logout(e){
   e && e.preventDefault();
-  // optional: call server logout endpoint if you have one
-  localStorage.removeItem('token');
-  // also clear cart if you want: localStorage.removeItem('freshceryCart');
-  // redirect to login (or homepage)
+  clearStoredAuth();
   window.location.href = '/login.html';
 }
 

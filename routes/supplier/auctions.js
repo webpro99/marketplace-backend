@@ -5,10 +5,13 @@ const db = require('../../config/db');
 const util = require('util');
 const query = util.promisify(db.query).bind(db);
 const supplierAuth = require('../../middleware/supplierAuth');
+const { finalizeExpiredAuctions } = require('../../lib/order-workflow');
+const { requireVerifiedSupplier } = require('../../lib/supplier-verification');
 
 // GET /api/supplier/auctions  -> list supplier auctions
 router.get('/', supplierAuth, async (req, res) => {
   try {
+    await finalizeExpiredAuctions(query);
     const supplierId = req.user.id;
     const rows = await query(`
       SELECT a.*, p.title AS product_title
@@ -25,8 +28,23 @@ router.get('/', supplierAuth, async (req, res) => {
 router.post('/', supplierAuth, async (req, res) => {
   try {
     const supplierId = req.user.id;
+    await requireVerifiedSupplier(query, supplierId);
     const { product_id, quantity, start_price, reserve_price, duration_hours, min_increment } = req.body;
     if (!product_id || !quantity || !start_price || !duration_hours) return res.status(400).json({ message: 'missing fields' });
+
+    const products = await query(
+      'SELECT id, title, status FROM products WHERE id = ? AND supplier_id = ? LIMIT 1',
+      [product_id, supplierId]
+    );
+
+    if (!products.length) {
+      return res.status(404).json({ message: 'product not found' });
+    }
+
+    const product = products[0];
+    if (String(product.status || '').toLowerCase() !== 'approved') {
+      return res.status(400).json({ message: 'Only approved products can be published as auctions' });
+    }
 
     const startTime = new Date();
     const endTime = new Date(Date.now() + parseInt(duration_hours) * 3600 * 1000);
@@ -37,7 +55,7 @@ router.post('/', supplierAuth, async (req, res) => {
       [supplierId, product_id, quantity, start_price, start_price, reserve_price || null, min_increment || 0.05, startTime, endTime]);
 
     res.json({ message: 'auction created' });
-  } catch (err) { console.error(err); res.status(500).json({ message:'server error' }); }
+  } catch (err) { console.error(err); res.status(err.statusCode || 500).json({ message: err.message || 'server error' }); }
 });
 
 // GET /api/supplier/auctions/:id/bids -> list bids for auction

@@ -5,6 +5,7 @@ const util = require("util");
 const query = util.promisify(db.query).bind(db);
 
 const verifyAdmin = require("../middleware/admin");
+const { finalizeExpiredAuctions } = require("../lib/order-workflow");
 
 /* ====== STATS ====== */
 router.get("/stats", verifyAdmin, async (req, res) => {
@@ -50,7 +51,28 @@ router.get("/users", verifyAdmin, async (req, res) => {
 /* ====== SUPPLIERS (users with role supplier) ====== */
 router.get("/suppliers", verifyAdmin, async (req, res) => {
   try {
-    const suppliers = await query("SELECT id, name, email, username, businessName, productCategory, status, created_at FROM users WHERE role='supplier' ORDER BY created_at DESC");
+    const suppliers = await query(`
+      SELECT
+        u.id,
+        u.name,
+        u.email,
+        u.username,
+        u.businessName,
+        u.productCategory,
+        u.status,
+        u.created_at,
+        MAX(sd.created_at) AS last_document_at,
+        COUNT(sd.id) AS uploadedDocs,
+        SUM(CASE WHEN sd.status = 'pending' THEN 1 ELSE 0 END) AS pendingDocs,
+        SUM(CASE WHEN sd.status = 'approved' THEN 1 ELSE 0 END) AS approvedDocs,
+        SUM(CASE WHEN sd.status = 'rejected' THEN 1 ELSE 0 END) AS rejectedDocs
+      FROM users u
+      LEFT JOIN supplier_documents sd ON sd.supplier_id = u.id
+      WHERE u.role='supplier'
+      GROUP BY
+        u.id, u.name, u.email, u.username, u.businessName, u.productCategory, u.status, u.created_at
+      ORDER BY last_document_at DESC, u.created_at DESC
+    `);
     res.json(suppliers);
   } catch (err) {
     console.error(err);
@@ -69,6 +91,8 @@ router.get("/importers", verifyAdmin, async (req, res) => {
       email,
       username,
       companyName,
+      importLicenseNumber,
+      business_license,
       countriesOfInterest,
       status,
       created_at
@@ -84,6 +108,91 @@ router.get("/importers", verifyAdmin, async (req, res) => {
     console.error(err);
     res.status(500).json({ message: "Database error" });
 
+  }
+});
+
+router.get("/suppliers/:id/documents", verifyAdmin, async (req, res) => {
+  try {
+    const suppliers = await query(`
+      SELECT id, name, email, businessName, productCategory, status
+      FROM users
+      WHERE id = ? AND role = 'supplier'
+      LIMIT 1
+    `, [req.params.id]);
+
+    if (!suppliers.length) {
+      return res.status(404).json({ message: "Supplier not found" });
+    }
+
+    const documents = await query(`
+      SELECT id, type, file, status, created_at
+      FROM supplier_documents
+      WHERE supplier_id = ?
+      ORDER BY created_at DESC, id DESC
+    `, [req.params.id]);
+
+    res.json({
+      supplier: suppliers[0],
+      requiredTypes: ["business_license", "company_registration", "tax_certificate"],
+      documents
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Database error" });
+  }
+});
+
+router.put("/suppliers/:supplierId/documents/:documentId/status", verifyAdmin, async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    if (!["pending", "approved", "rejected"].includes(status)) {
+      return res.status(400).json({ message: "Invalid status" });
+    }
+
+    const rows = await query(`
+      SELECT id
+      FROM supplier_documents
+      WHERE id = ? AND supplier_id = ?
+      LIMIT 1
+    `, [req.params.documentId, req.params.supplierId]);
+
+    if (!rows.length) {
+      return res.status(404).json({ message: "Document not found" });
+    }
+
+    await query(`
+      UPDATE supplier_documents
+      SET status = ?
+      WHERE id = ? AND supplier_id = ?
+    `, [status, req.params.documentId, req.params.supplierId]);
+
+    const summary = await query(`
+      SELECT
+        COUNT(*) AS totalDocs,
+        SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approvedDocs,
+        SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pendingDocs,
+        SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejectedDocs
+      FROM supplier_documents
+      WHERE supplier_id = ?
+    `, [req.params.supplierId]);
+
+    if (summary.length) {
+      const totals = summary[0];
+      const nextUserStatus = Number(totals.totalDocs) >= 3 && Number(totals.approvedDocs) >= 3
+        ? "active"
+        : "pending";
+      await query(`
+        UPDATE users
+        SET status = CASE WHEN status = 'suspended' THEN status ELSE ? END
+        WHERE id = ? AND role = 'supplier'
+      `, [nextUserStatus, req.params.supplierId]);
+    }
+
+    res.json({ message: "Document status updated" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Database error" });
   }
 });
 
@@ -203,9 +312,28 @@ res.status(500).json({message:"Database error"});
 /* ====== ORDERS ====== */
 router.get("/orders", verifyAdmin, async (req, res) => {
   try {
+    await finalizeExpiredAuctions(query);
     const data = await query(`
-      SELECT o.id, o.buyer_id, b.name AS buyer_name, o.seller_id, s.name AS seller_name,
-             o.auction_id, o.product_id, p.title AS product_title,
+      SELECT o.id,
+             CONCAT('ORD-', LPAD(o.id, 6, '0')) AS order_ref,
+             o.buyer_id,
+             b.name AS buyer_name,
+             o.seller_id,
+             s.name AS seller_name,
+             o.auction_id,
+             o.product_id,
+             COALESCE(
+               p.title,
+               CASE
+                 WHEN o.auction_id IS NOT NULL THEN CONCAT('Auction #', o.auction_id)
+                 ELSE 'Negotiated Order'
+               END
+             ) AS product_title,
+             CASE
+               WHEN o.auction_id IS NOT NULL THEN 'auction'
+               WHEN o.product_id IS NOT NULL THEN 'marketplace'
+               ELSE 'negotiation'
+             END AS order_source,
              o.quantity, o.unit_price, o.amount, o.status, o.created_at
       FROM orders o
       LEFT JOIN users b ON o.buyer_id = b.id
@@ -223,9 +351,25 @@ router.get("/orders", verifyAdmin, async (req, res) => {
 
 router.get("/orders/:id", verifyAdmin, async (req, res) => {
   try {
+    await finalizeExpiredAuctions(query);
     const id = req.params.id;
     const rows = await query(
-      `SELECT o.*, b.name AS buyer_name, s.name AS seller_name, p.title AS product_title
+      `SELECT o.*,
+              CONCAT('ORD-', LPAD(o.id, 6, '0')) AS order_ref,
+              b.name AS buyer_name,
+              s.name AS seller_name,
+              COALESCE(
+                p.title,
+                CASE
+                  WHEN o.auction_id IS NOT NULL THEN CONCAT('Auction #', o.auction_id)
+                  ELSE 'Negotiated Order'
+                END
+              ) AS product_title,
+              CASE
+                WHEN o.auction_id IS NOT NULL THEN 'auction'
+                WHEN o.product_id IS NOT NULL THEN 'marketplace'
+                ELSE 'negotiation'
+              END AS order_source
        FROM orders o
        LEFT JOIN users b ON o.buyer_id = b.id
        LEFT JOIN users s ON o.seller_id = s.id
@@ -406,7 +550,7 @@ res.status(500).json({message:"Database error"});
 router.get("/importers/:id", verifyAdmin, async (req,res)=>{
 
 const importer = await query(`
-SELECT id,name,email,username,companyName,countriesOfInterest,status
+SELECT id,name,email,username,phone,companyName,importLicenseNumber,business_license,countriesOfInterest,status
 FROM users
 WHERE id=? AND role='importer'
 `,[req.params.id]);
@@ -506,11 +650,28 @@ router.get("/products/:id", verifyAdmin, async (req, res) => {
 router.post("/products", verifyAdmin, async (req,res) => {
   try{
     const { title, description, price, category, supplier_name, certifications, status } = req.body;
-    // optional: try to map supplier_name -> supplier_id, else NULL
+    // optional: map supplier using id/name/username/businessName/email
     let supplierId = null;
-    if(supplier_name){
-      const rows = await query("SELECT id FROM users WHERE name = ? LIMIT 1", [supplier_name]);
-      if(rows.length) supplierId = rows[0].id;
+    if(supplier_name !== undefined && String(supplier_name).trim() !== ""){
+      const supplierInput = String(supplier_name).trim();
+
+      if(/^\d+$/.test(supplierInput)){
+        const byId = await query(
+          "SELECT id FROM users WHERE id = ? AND role = 'supplier' LIMIT 1",
+          [Number(supplierInput)]
+        );
+        if(byId.length) supplierId = byId[0].id;
+      } else {
+        const byIdentity = await query(
+          `SELECT id
+           FROM users
+           WHERE role = 'supplier'
+             AND (name = ? OR username = ? OR businessName = ? OR email = ?)
+           LIMIT 1`,
+          [supplierInput, supplierInput, supplierInput, supplierInput]
+        );
+        if(byIdentity.length) supplierId = byIdentity[0].id;
+      }
     }
     const result = await query(`
       INSERT INTO products (title, description, price, category, supplier_id, certifications, status, created_at)
@@ -531,11 +692,37 @@ router.put("/products/:id", verifyAdmin, async (req,res) => {
   try{
     const id = req.params.id;
     const { title, description, price, category, supplier_name, certifications, status } = req.body;
-    let supplierId = null;
-    if(supplier_name){
-      const rows = await query("SELECT id FROM users WHERE name = ? LIMIT 1", [supplier_name]);
-      if(rows.length) supplierId = rows[0].id;
+
+    // Keep existing supplier ownership by default to avoid unintentional product detachment.
+    const currentRows = await query("SELECT supplier_id FROM products WHERE id = ? LIMIT 1", [id]);
+    if(!currentRows.length){
+      return res.status(404).json({ message: "Product not found" });
     }
+    let supplierId = currentRows[0].supplier_id;
+
+    if(supplier_name !== undefined && String(supplier_name).trim() !== ""){
+      const supplierInput = String(supplier_name).trim();
+
+      // Accept supplier id directly, or resolve by common identity fields.
+      if(/^\d+$/.test(supplierInput)){
+        const byId = await query(
+          "SELECT id FROM users WHERE id = ? AND role = 'supplier' LIMIT 1",
+          [Number(supplierInput)]
+        );
+        if(byId.length) supplierId = byId[0].id;
+      } else {
+        const byIdentity = await query(
+          `SELECT id
+           FROM users
+           WHERE role = 'supplier'
+             AND (name = ? OR username = ? OR businessName = ? OR email = ?)
+           LIMIT 1`,
+          [supplierInput, supplierInput, supplierInput, supplierInput]
+        );
+        if(byIdentity.length) supplierId = byIdentity[0].id;
+      }
+    }
+
     await query(`
       UPDATE products
       SET title = ?, description = ?, price = ?, category = ?, supplier_id = ?, certifications = ?, status = ?

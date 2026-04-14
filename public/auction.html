@@ -311,61 +311,61 @@
                 <div class="col-md-12">
                     <div class="shop-categories owl-carousel mt-5">
                         <div class="item">
-                            <a href="#vegetables-auctions">
+                            <a href="#live-auctions" onclick="quickCategoryFilter('vegetables')">
                                 <div class="media d-flex align-items-center justify-content-center">
                                     <span class="d-flex mr-2"><i class="sb-bistro-carrot"></i></span>
                                     <div class="media-body">
                                         <h5>Vegetables</h5>
                                         <p>Freshly Harvested Vegetables</p>
-                                        <small class="badge badge-primary">8 Live Auctions</small>
+                                <small class="badge badge-primary" id="badgeVegetables">0 Live Auctions</small>
                                     </div>
                                 </div>
                             </a>
                         </div>
                         <div class="item">
-                            <a href="#fruits-auctions">
+                            <a href="#live-auctions" onclick="quickCategoryFilter('fruits')">
                                 <div class="media d-flex align-items-center justify-content-center">
                                     <span class="d-flex mr-2"><i class="sb-bistro-apple"></i></span>
                                     <div class="media-body">
                                         <h5>Fruits</h5>
                                         <p>Seasonal Fresh Fruits</p>
-                                        <small class="badge badge-primary">6 Live Auctions</small>
+                                <small class="badge badge-primary" id="badgeFruits">0 Live Auctions</small>
                                     </div>
                                 </div>
                             </a>
                         </div>
                         <div class="item">
-                            <a href="#citrus-auctions">
+                            <a href="#live-auctions" onclick="quickCategoryFilter('citrus')">
                                 <div class="media d-flex align-items-center justify-content-center">
                                     <span class="d-flex mr-2"><i class="fa fa-lemon"></i></span>
                                     <div class="media-body">
                                         <h5>Citrus</h5>
                                         <p>Oranges, Lemons & More</p>
-                                        <small class="badge badge-primary">4 Live Auctions</small>
+                                <small class="badge badge-primary" id="badgeCitrus">0 Live Auctions</small>
                                     </div>
                                 </div>
                             </a>
                         </div>
                         <div class="item">
-                            <a href="#herbs-auctions">
+                            <a href="#live-auctions" onclick="quickCategoryFilter('herbs')">
                                 <div class="media d-flex align-items-center justify-content-center">
                                     <span class="d-flex mr-2"><i class="fa fa-leaf"></i></span>
                                     <div class="media-body">
                                         <h5>Herbs</h5>
                                         <p>Fresh Herbs & Spices</p>
-                                        <small class="badge badge-primary">3 Live Auctions</small>
+                                <small class="badge badge-primary" id="badgeHerbs">0 Live Auctions</small>
                                     </div>
                                 </div>
                             </a>
                         </div>
                         <div class="item">
-                            <a href="#organic-auctions">
+                            <a href="#live-auctions" onclick="quickCategoryFilter('organic')">
                                 <div class="media d-flex align-items-center justify-content-center">
                                     <span class="d-flex mr-2"><i class="fa fa-seedling"></i></span>
                                     <div class="media-body">
                                         <h5>Organic</h5>
                                         <p>Certified Organic Produce</p>
-                                        <small class="badge badge-primary">7 Live Auctions</small>
+                                <small class="badge badge-primary" id="badgeOrganic">0 Live Auctions</small>
                                     </div>
                                 </div>
                             </a>
@@ -388,8 +388,7 @@
                                     <option value="">All Categories</option>
                                     <option value="vegetables">Vegetables</option>
                                     <option value="fruits">Fruits</option>
-                                    <option value="citrus">Citrus</option>
-                                    <option value="herbs">Herbs</option>
+                                    <option value="grains">Grains</option>
                                 </select>
                             </div>
                         </div>
@@ -428,198 +427,17 @@
             </div>
         </section>
 
-        <!-- Ending Soon Auctions -->
-        <section id="ending-soon" class="bg-white py-5">
+        <!-- Dynamic Live Auctions -->
+        <section id="live-auctions" class="bg-white py-5">
             <div class="container">
                 <div class="row">
                     <div class="col-md-12">
-                        <h2 class="title">Ending Soon <span class="section-badge">Urgent Bidding</span></h2>
-                        <p class="lead">Auctions closing in the next 3 hours - Last chance to bid!</p>
-                        
-                        <div class="product-carousel owl-carousel">
-                            <!-- Auction 1: Ending in 30 minutes -->
-                            <div class="item">
-                                <div class="card card-product auction-card">
-                                    <div class="card-ribbon">
-                                        <div class="card-ribbon-container right">
-                                            <span class="ribbon ribbon-danger">ENDING SOON</span>
-                                        </div>
-                                    </div>
-                                    <div class="card-badge position-relative">
-                                        <div class="auction-badge urgent-timer">ENDS IN 30MIN</div>
-                                        <div class="hot-deal-badge">-15%</div>
-                                        <img src="assets/img/vegetables.jpg" alt="Organic Carrots" class="card-img-top" style="height: 200px; object-fit: cover;">
-                                    </div>
-                                    <div class="card-body">
-                                        <h4 class="card-title">
-                                            <a href="detail-product.html">Premium Organic Carrots</a>
-                                            <span class="quality-badge">Grade A</span>
-                                        </h4>
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <span class="quantity-badge">1,000 kg</span>
-                                            <span class="bidder-count"><i class="fa fa-users"></i> 12 bidders</span>
-                                        </div>
-                                        <div class="bid-info">
-                                            <div class="current-bid">$2.75/kg</div>
-                                            <div class="starting-bid">Starting: $2.20/kg</div>
-                                            <div class="countdown-timer">00:29:45</div>
-                                        </div>
-                                        <div class="bid-history mb-3">
-                                            <small class="text-muted">Recent bids:</small>
-                                            <div class="bid-item my-bid">
-                                                <strong>You:</strong> $2.75/kg (2 min ago)
-                                            </div>
-                                            <div class="bid-item">
-                                                <strong>Global Foods:</strong> $2.70/kg (5 min ago)
-                                            </div>
-                                        </div>
-                                        <button class="btn btn-block bid-btn mt-2" onclick="showBidModal('carrots')">
-                                            <i class="fa fa-gavel"></i> Increase Bid
-                                        </button>
-                                        <small class="text-muted d-block text-center mt-2">
-                                            Next bid: $2.80/kg | Min increment: $0.05
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Auction 2: Hot Deal -->
-                            <div class="item">
-                                <div class="card card-product auction-card">
-                                    <div class="card-badge position-relative">
-                                        <div class="auction-badge">ENDS IN 1HR</div>
-                                        <div class="hot-deal-badge" style="background: #e74c3c;">HOT DEAL</div>
-                                        <img src="assets/img/fruits.jpg" alt="Fresh Tomatoes" class="card-img-top" style="height: 200px; object-fit: cover;">
-                                    </div>
-                                    <div class="card-body">
-                                        <h4 class="card-title">
-                                            <a href="detail-product.html">Fresh Vine Tomatoes</a>
-                                            <span class="quality-badge">Premium</span>
-                                        </h4>
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <span class="quantity-badge">500 kg</span>
-                                            <span class="bidder-count"><i class="fa fa-users"></i> 8 bidders</span>
-                                        </div>
-                                        <div class="bid-info">
-                                            <div class="current-bid">$1.85/kg</div>
-                                            <div class="starting-bid">Starting: $1.50/kg</div>
-                                            <div class="countdown-timer">01:15:30</div>
-                                        </div>
-                                        <div class="bid-history mb-3">
-                                            <small class="text-muted">Recent bids:</small>
-                                            <div class="bid-item">
-                                                <strong>Market Inc:</strong> $1.85/kg (10 min ago)
-                                            </div>
-                                            <div class="bid-item my-bid">
-                                                <strong>You:</strong> $1.80/kg (15 min ago)
-                                            </div>
-                                        </div>
-                                        <button class="btn btn-block bid-btn mt-2" onclick="showBidModal('tomatoes')">
-                                            <i class="fa fa-gavel"></i> Rebid Now
-                                        </button>
-                                        <small class="text-muted d-block text-center mt-2">
-                                            You've been outbid! Current: $1.85/kg
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Auction 3: Just Started -->
-                            <div class="item">
-                                <div class="card card-product auction-card">
-                                    <div class="card-badge position-relative">
-                                        <div class="auction-badge" style="background: #27ae60;">NEW</div>
-                                        <img src="assets/img/meats.jpg" alt="Organic Potatoes" class="card-img-top" style="height: 200px; object-fit: cover;">
-                                    </div>
-                                    <div class="card-body">
-                                        <h4 class="card-title">
-                                            <a href="detail-product.html">Organic Potatoes</a>
-                                            <span class="quality-badge" style="background: #3498db;">Washed</span>
-                                        </h4>
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <span class="quantity-badge">2,000 kg</span>
-                                            <span class="bidder-count"><i class="fa fa-users"></i> 3 bidders</span>
-                                        </div>
-                                        <div class="bid-info">
-                                            <div class="current-bid">$1.20/kg</div>
-                                            <div class="starting-bid">Starting: $1.00/kg</div>
-                                            <div class="countdown-timer">23:45:15</div>
-                                        </div>
-                                        <div class="bid-history mb-3">
-                                            <small class="text-muted">No bids yet - be the first!</small>
-                                        </div>
-                                        <button class="btn btn-block bid-btn mt-2" onclick="showBidModal('potatoes')">
-                                            <i class="fa fa-gavel"></i> Place First Bid
-                                        </button>
-                                        <small class="text-muted d-block text-center mt-2">
-                                            Starting bid: $1.20/kg | Min increment: $0.05
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Vegetables Auctions -->
-        <section id="vegetables-auctions" class="bg-light py-5">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-12">
-                        <h2 class="title">Vegetables Auctions <span class="section-badge">Fresh Harvest</span></h2>
-                        <div class="product-carousel owl-carousel">
-                            <!-- Vegetable Auction 1 -->
-                            <div class="item">
-                                <div class="card card-product auction-card">
-                                    <div class="card-badge position-relative">
-                                        <div class="auction-badge">LIVE</div>
-                                        <img src="assets/img/vegetables.jpg" alt="Fresh Bell Peppers" class="card-img-top" style="height: 200px; object-fit: cover;">
-                                    </div>
-                                    <div class="card-body">
-                                        <h4 class="card-title">
-                                            <a href="detail-product.html">Fresh Bell Peppers</a>
-                                        </h4>
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <span class="quantity-badge">800 kg</span>
-                                            <span class="bidder-count"><i class="fa fa-users"></i> 6 bidders</span>
-                                        </div>
-                                        <div class="bid-info">
-                                            <div class="current-bid">$2.10/kg</div>
-                                            <div class="countdown-timer">12:30:45</div>
-                                        </div>
-                                        <button class="btn btn-block bid-btn" onclick="showBidModal('peppers')">
-                                            <i class="fa fa-gavel"></i> Place Bid
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Vegetable Auction 2 -->
-                            <div class="item">
-                                <div class="card card-product auction-card">
-                                    <div class="card-badge position-relative">
-                                        <div class="auction-badge">LIVE</div>
-                                        <img src="assets/img/frozen.jpg" alt="Organic Onions" class="card-img-top" style="height: 200px; object-fit: cover;">
-                                    </div>
-                                    <div class="card-body">
-                                        <h4 class="card-title">
-                                            <a href="detail-product.html">Organic Red Onions</a>
-                                        </h4>
-                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <span class="quantity-badge">1,200 kg</span>
-                                            <span class="bidder-count"><i class="fa fa-users"></i> 4 bidders</span>
-                                        </div>
-                                        <div class="bid-info">
-                                            <div class="current-bid">$1.45/kg</div>
-                                            <div class="countdown-timer">18:15:20</div>
-                                        </div>
-                                        <button class="btn btn-block bid-btn" onclick="showBidModal('onions')">
-                                            <i class="fa fa-gavel"></i> Place Bid
-                                        </button>
-                                    </div>
-                                </div>
+                        <h2 class="title">Live Auctions <span class="section-badge" id="liveAuctionsBadge">0 Available</span></h2>
+                        <p class="lead">Real supplier auctions are loaded here directly from the platform.</p>
+                        <div class="row" id="auctionsGrid"></div>
+                        <div id="auctionsEmptyState" class="text-center py-5 d-none">
+                            <div class="alert alert-info mb-0">
+                                No live auctions match the current filters.
                             </div>
                         </div>
                     </div>
@@ -731,7 +549,6 @@
                 </div>
             </div>
         </div>
-        <p class="copyright">&copy; 2024 Freshcery | Agricultural Auctions. All rights reserved.</p>
     </footer>
 
     <!-- Scripts -->
@@ -747,154 +564,385 @@
     <script type="text/javascript" src="assets/js/theme.js"></script>
 
     <script>
-        function showBidModal(product) {
-            // Check if user is logged in as importer
-            const importerLoggedIn = localStorage.getItem('importerLoggedIn');
-            const userRole = localStorage.getItem('userRole');
-            
-            if (!importerLoggedIn || userRole !== 'importer') {
+        const auctionState = {
+            auctions: [],
+            filteredAuctions: [],
+            countdowns: new Map(),
+            selectedAuction: null
+        };
+
+        function getAuthToken() {
+            return localStorage.getItem('token');
+        }
+
+        function getCurrentRole() {
+            return (localStorage.getItem('role') || '').toLowerCase();
+        }
+
+        function formatMoney(value) {
+            return '$' + Number(value || 0).toFixed(2);
+        }
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function parseList(value) {
+            if (!value) return [];
+            if (Array.isArray(value)) return value;
+            try {
+                const parsed = JSON.parse(value);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_err) {
+                return String(value).split(',').map(function(item){ return item.trim(); }).filter(Boolean);
+            }
+        }
+
+        function getAuctionImage(auction) {
+            const images = parseList(auction.images);
+            if (images.length && images[0]) return '/uploads/' + images[0];
+
+            const categoryImages = {
+                vegetables: 'assets/img/vegetables.jpg',
+                fruits: 'assets/img/fruits.jpg',
+                grains: 'assets/img/package.jpg'
+            };
+
+            return categoryImages[auction.category] || 'assets/img/vegetables.jpg';
+        }
+
+        function getCertificationsMarkup(auction) {
+            const certs = parseList(auction.certifications);
+            if (!certs.length) return '';
+            return certs.slice(0, 2).map(function(cert) {
+                return `<span class="quality-badge mr-1">${escapeHtml(cert)}</span>`;
+            }).join('');
+        }
+
+        function getAuctionBadgeText(auction) {
+            const diffMs = new Date(auction.end_time).getTime() - Date.now();
+            if (diffMs <= 60 * 60 * 1000) return 'ENDING SOON';
+            if ((auction.bid_count || 0) === 0) return 'NEW';
+            return 'LIVE';
+        }
+
+        function getRequestedAuctionId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('auctionId');
+        }
+
+        function auctionCardMarkup(auction) {
+            const nextBid = Number(auction.current_price || auction.start_price || 0) + Number(auction.min_increment || 0.05);
+            return `
+                <div class="col-md-6 col-lg-4 mb-4 auction-card-item"
+                     data-category="${escapeHtml(auction.category || '')}"
+                     data-quantity="${Number(auction.quantity || 0)}"
+                     data-end-time="${escapeHtml(auction.end_time || '')}">
+                    <div class="card card-product auction-card h-100">
+                        <div class="card-badge position-relative">
+                            <div class="auction-badge">${escapeHtml(getAuctionBadgeText(auction))}</div>
+                            <img src="${escapeHtml(getAuctionImage(auction))}" alt="${escapeHtml(auction.title)}" class="card-img-top" style="height: 220px; object-fit: cover;">
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h4 class="card-title mb-2">
+                                <span>${escapeHtml(auction.title)}</span>
+                            </h4>
+                            <div class="mb-2">${getCertificationsMarkup(auction)}</div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="quantity-badge">${Number(auction.quantity || 0)} kg</span>
+                                <span class="bidder-count"><i class="fa fa-users"></i> ${Number(auction.bidder_count || 0)} bidders</span>
+                            </div>
+                            <div class="bid-info">
+                                <div class="current-bid">${formatMoney(auction.current_price)}/kg</div>
+                                <div class="starting-bid">Starting: ${formatMoney(auction.start_price)}/kg</div>
+                                <div class="countdown-timer" data-end-time="${escapeHtml(auction.end_time || '')}">--:--:--</div>
+                            </div>
+                            <div class="bid-history mb-3">
+                                <div class="bid-item">
+                                    <strong>Supplier:</strong> ${escapeHtml(auction.supplier || 'Unknown')}
+                                </div>
+                                <div class="bid-item">
+                                    <strong>Total Bids:</strong> ${Number(auction.bid_count || 0)}
+                                </div>
+                            </div>
+                            <a class="btn btn-outline-secondary btn-block mb-2" href="auction-details.html?auctionId=${auction.id}">
+                                <i class="fa fa-eye"></i> View Details
+                            </a>
+                            <button class="btn btn-block bid-btn mt-auto" onclick="showBidModal(${auction.id})">
+                                <i class="fa fa-gavel"></i> ${Number(auction.bid_count || 0) > 0 ? 'Place Higher Bid' : 'Place First Bid'}
+                            </button>
+                            <small class="text-muted d-block text-center mt-2">
+                                Next bid: ${formatMoney(nextBid)}/kg | Min increment: ${formatMoney(auction.min_increment || 0.05)}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAuctions(auctions) {
+            const grid = document.getElementById('auctionsGrid');
+            const emptyState = document.getElementById('auctionsEmptyState');
+            if (!grid || !emptyState) return;
+
+            auctionState.filteredAuctions = auctions.slice();
+            clearCountdowns();
+
+            if (!auctions.length) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('d-none');
+                updateAuctionStats([]);
+                return;
+            }
+
+            emptyState.classList.add('d-none');
+            grid.innerHTML = auctions.map(auctionCardMarkup).join('');
+            initializeAuctionTimers();
+            updateAuctionStats(auctions);
+        }
+
+        function updateAuctionStats(auctions) {
+            const liveCount = auctions.length;
+            const bidsTotal = auctions.reduce(function(sum, auction) {
+                return sum + Number(auction.bid_count || 0);
+            }, 0);
+            const biddersTotal = auctions.reduce(function(sum, auction) {
+                return sum + Number(auction.bidder_count || 0);
+            }, 0);
+            const volumeTotal = auctions.reduce(function(sum, auction) {
+                return sum + (Number(auction.current_price || 0) * Number(auction.quantity || 0));
+            }, 0);
+
+            $('#liveAuctionsCount').text(liveCount);
+            $('#statsLive').text(liveCount);
+            $('#statsBids').text(bidsTotal);
+            $('#statsBidders').text(biddersTotal);
+            $('#statsVolume').text(formatMoney(volumeTotal));
+            $('#liveAuctionsBadge').text(liveCount + ' Available');
+
+            const categoryCounts = auctions.reduce(function(map, auction) {
+                const category = String(auction.category || '').toLowerCase();
+                map[category] = (map[category] || 0) + 1;
+                return map;
+            }, {});
+
+            $('#badgeVegetables').text((categoryCounts.vegetables || 0) + ' Live Auctions');
+            $('#badgeFruits').text((categoryCounts.fruits || 0) + ' Live Auctions');
+            $('#badgeCitrus').text((categoryCounts.citrus || 0) + ' Live Auctions');
+            $('#badgeHerbs').text((categoryCounts.herbs || 0) + ' Live Auctions');
+            $('#badgeOrganic').text(auctions.filter(function(auction) {
+                return parseList(auction.certifications).some(function(cert) {
+                    return String(cert).toLowerCase().includes('organic');
+                });
+            }).length + ' Live Auctions');
+        }
+
+        async function loadAuctions() {
+            const grid = document.getElementById('auctionsGrid');
+            if (grid) {
+                grid.innerHTML = '<div class="col-12 text-center py-5"><i class="fa fa-spinner fa-spin"></i> Loading live auctions...</div>';
+            }
+
+            try {
+                const response = await fetch('/api/auctions');
+                if (!response.ok) throw new Error('Failed to load auctions');
+                const auctions = await response.json();
+                auctionState.auctions = Array.isArray(auctions) ? auctions : [];
+                applyAuctionFilters();
+            } catch (error) {
+                if (grid) {
+                    grid.innerHTML = `<div class="col-12"><div class="alert alert-danger mb-0">${escapeHtml(error.message || 'Failed to load auctions')}</div></div>`;
+                }
+            }
+        }
+
+        const requestedAuctionId = getRequestedAuctionId();
+        if (requestedAuctionId) {
+            window.location.replace('auction-details.html?auctionId=' + encodeURIComponent(requestedAuctionId));
+        }
+
+        function initializeAuctionTimers() {
+            document.querySelectorAll('.countdown-timer[data-end-time]').forEach(function(element) {
+                const endTime = element.getAttribute('data-end-time');
+                startCountdown(element, endTime);
+            });
+        }
+
+        function clearCountdowns() {
+            auctionState.countdowns.forEach(function(intervalId) {
+                clearInterval(intervalId);
+            });
+            auctionState.countdowns.clear();
+        }
+
+        function startCountdown(element, endTime) {
+            const update = function() {
+                const diff = new Date(endTime).getTime() - Date.now();
+                if (diff <= 0) {
+                    element.textContent = 'ENDED';
+                    element.classList.add('urgent-timer');
+                    const button = element.closest('.auction-card')?.querySelector('.bid-btn');
+                    if (button) {
+                        button.disabled = true;
+                        button.textContent = 'Auction Ended';
+                    }
+                    return false;
+                }
+
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                element.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+                if (hours === 0 && minutes < 5) {
+                    element.classList.add('urgent-timer');
+                }
+                return true;
+            };
+
+            if (!update()) return;
+
+            const intervalId = setInterval(function() {
+                if (!update()) {
+                    clearInterval(intervalId);
+                    auctionState.countdowns.delete(element);
+                }
+            }, 1000);
+
+            auctionState.countdowns.set(element, intervalId);
+        }
+
+        async function showBidModal(auctionId) {
+            const token = getAuthToken();
+            const role = getCurrentRole();
+
+            if (!token || role !== 'importer') {
                 window.location.href = 'login.html?redirect=auctions';
                 return;
             }
 
+            let auction = auctionState.auctions.find(function(item) {
+                return Number(item.id) === Number(auctionId);
+            });
+
+            if (!auction) {
+                const detailsResponse = await fetch('/api/auctions/' + auctionId);
+                if (!detailsResponse.ok) {
+                    alert('Failed to load auction details');
+                    return;
+                }
+                auction = await detailsResponse.json();
+            }
+
+            auctionState.selectedAuction = auction;
+            const minimumBid = Number(auction.current_price || 0) + Number(auction.min_increment || 0.05);
+            $('#bidModal .modal-title').text('Place Your Bid');
+
             $('#bidModalContent').html(`
-                <div class="text-center">
-                    <h4>Premium Organic Carrots</h4>
-                    <p class="text-muted">1000 kg available</p>
-                    <div class="current-bid mb-3">Current Bid: $2.75/kg</div>
-                    
+                <div>
+                    <h4 class="mb-1">${escapeHtml(auction.title)}</h4>
+                    <p class="text-muted">${Number(auction.quantity || 0)} kg from ${escapeHtml(auction.supplier || 'Supplier')}</p>
+                    <div class="current-bid mb-3">Current Bid: ${formatMoney(auction.current_price)}/kg</div>
                     <div class="form-group">
                         <label>Your Bid ($/kg)</label>
-                        <input type="number" class="form-control" id="bidAmount" value="2.80" step="0.05" min="2.80">
-                        <small class="form-text text-muted">Minimum bid: $2.80/kg</small>
+                        <input type="number" class="form-control" id="bidAmount" value="${minimumBid.toFixed(2)}" step="${Number(auction.min_increment || 0.05).toFixed(2)}" min="${minimumBid.toFixed(2)}">
+                        <small class="form-text text-muted">Minimum bid: ${formatMoney(minimumBid)}/kg</small>
                     </div>
-                    
-                    <div class="form-group">
-                        <label>Maximum Bid ($/kg)</label>
-                        <input type="number" class="form-control" id="maxBid" value="3.00" step="0.05" min="2.80">
-                        <small class="form-text text-muted">Auto-bid up to this amount</small>
-                    </div>
-                    
-                    <div class="form-group form-check">
-                        <input type="checkbox" class="form-check-input" id="autoBidCheck">
-                        <label class="form-check-label" for="autoBidCheck">Enable auto-bidding</label>
-                    </div>
-                    
-                    <button class="btn btn-warning btn-block" onclick="placeBid()">
+                    <button class="btn btn-warning btn-block" onclick="placeBid(${auction.id})">
                         <i class="fa fa-gavel"></i> Place Bid
                     </button>
                 </div>
             `);
-            
+
             $('#bidModal').modal('show');
         }
 
-        function placeBid() {
-            const bidAmount = $('#bidAmount').val();
-            const maxBid = $('#maxBid').val();
-            const autoBid = $('#autoBidCheck').is(':checked');
-            
-            if (autoBid) {
-                alert(`Auto-bid strategy set! Will bid up to $${maxBid}/kg. Current bid: $${bidAmount}/kg`);
-            } else {
-                alert(`Bid placed successfully at $${bidAmount}/kg!`);
+        async function placeBid(auctionId) {
+            const token = getAuthToken();
+            const amount = Number($('#bidAmount').val());
+
+            if (!token) {
+                window.location.href = 'login.html?redirect=auctions';
+                return;
             }
-            
-            $('#bidModal').modal('hide');
-        }
 
-        // Initialize auction timers
-        function initializeAuctionTimers() {
-            $('.countdown-timer').each(function() {
-                startCountdown($(this));
-            });
-        }
+            try {
+                const response = await fetch('/api/auctions/bid', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({
+                        auction_id: auctionId,
+                        bid_amount: amount
+                    })
+                });
 
-        function startCountdown($element) {
-            let time = $element.text().split(':');
-            let hours = parseInt(time[0]);
-            let minutes = parseInt(time[1]);
-            let seconds = parseInt(time[2]);
-            
-            const countdown = setInterval(() => {
-                seconds--;
-                if (seconds < 0) {
-                    seconds = 59;
-                    minutes--;
-                    if (minutes < 0) {
-                        minutes = 59;
-                        hours--;
-                        if (hours < 0) {
-                            clearInterval(countdown);
-                            $element.text('ENDED').addClass('text-danger');
-                            $element.closest('.auction-card').find('.bid-btn').prop('disabled', true).text('Auction Ended');
-                            return;
-                        }
-                    }
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || 'Bid failed');
                 }
-                
-                $element.text(
-                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
-                );
-                
-                if (hours === 0 && minutes < 5) {
-                    $element.addClass('urgent-timer');
-                }
-            }, 1000);
-        }
 
-        // Add authentication check for all bid buttons
-        $(document).ready(function() {
-            $('.bid-btn').click(function() {
-                const importerLoggedIn = localStorage.getItem('importerLoggedIn');
-                const userRole = localStorage.getItem('userRole');
-                
-                if (!importerLoggedIn || userRole !== 'importer') {
-                    window.location.href = 'login.html?redirect=auctions';
-                    return false;
-                }
-            });
-            
-            initializeAuctionTimers();
-            updateLiveAuctionCount();
-            setupBidNotifications();
-        });
-
-        function updateLiveAuctionCount() {
-            const liveCount = $('.auction-badge').length;
-            $('#liveAuctionsCount').text(liveCount);
-            $('#statsLive').text(liveCount);
-        }
-
-        function setupBidNotifications() {
-            setInterval(() => {
-                if (Math.random() > 0.7) {
-                    const auctions = $('.auction-card');
-                    const randomAuction = auctions.eq(Math.floor(Math.random() * auctions.length));
-                    const currentBidElement = randomAuction.find('.current-bid');
-                    const currentBid = parseFloat(currentBidElement.text().replace('$', '').replace('/kg', ''));
-                    const newBid = (currentBid + 0.05).toFixed(2);
-                    
-                    currentBidElement.text(`$${newBid}/kg`);
-                    currentBidElement.addClass('text-danger');
-                    setTimeout(() => currentBidElement.removeClass('text-danger'), 1000);
-                }
-            }, 10000);
+                $('#bidModal').modal('hide');
+                alert('Bid placed successfully.');
+                await loadAuctions();
+            } catch (error) {
+                alert(error.message || 'Bid failed');
+            }
         }
 
         function applyAuctionFilters() {
             const categoryFilter = $('#categoryFilter').val();
             const quantityFilter = $('#quantityFilter').val();
             const timeFilter = $('#timeFilter').val();
-            
-            alert(`Filters applied:\nCategory: ${categoryFilter || 'All'}\nQuantity: ${quantityFilter || 'Any'}\nTime: ${timeFilter || 'Any'}`);
-            
-            $('.auction-card').fadeOut(300, function() {
-                setTimeout(() => {
-                    $('.auction-card').fadeIn(300);
-                }, 500);
+
+            const filtered = auctionState.auctions.filter(function(auction) {
+                const quantity = Number(auction.quantity || 0);
+                const hoursRemaining = (new Date(auction.end_time).getTime() - Date.now()) / (1000 * 60 * 60);
+
+                if (categoryFilter && String(auction.category || '').toLowerCase() !== categoryFilter) {
+                    return false;
+                }
+
+                if (quantityFilter === '0-500' && quantity > 500) return false;
+                if (quantityFilter === '500-1000' && (quantity < 500 || quantity > 1000)) return false;
+                if (quantityFilter === '1000+' && quantity < 1000) return false;
+
+                if (timeFilter && hoursRemaining > Number(timeFilter)) {
+                    return false;
+                }
+
+                return true;
             });
+
+            renderAuctions(filtered);
         }
+
+        function quickCategoryFilter(category) {
+            if (category === 'organic') {
+                $('#categoryFilter').val('');
+                const filtered = auctionState.auctions.filter(function(auction) {
+                    return parseList(auction.certifications).some(function(cert) {
+                        return String(cert).toLowerCase().includes('organic');
+                    });
+                });
+                renderAuctions(filtered);
+                return;
+            }
+
+            $('#categoryFilter').val(category);
+            applyAuctionFilters();
+        }
+
+        $(document).ready(function() {
+            loadAuctions();
+        });
     </script>
     
     <script>
